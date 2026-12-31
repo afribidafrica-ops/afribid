@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>AfriBid — Buy, Rent, Bid & Services Across Africa</title>
+<title>AfriBid - Buy, Rent, Bid & Services Across Africa</title>
 <link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#03182e">
 <style>
 :root{--border:#0e4d3a;--gold:#ffc61a;--orange:#f97316;--green:#22c55e;--emerald:#059669;--red:#ef4444;--muted:#a7c4bc}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 body{background:linear-gradient(160deg,#03182e,#042f2e 55%,#052e16);color:#f8fafc;min-height:100vh;padding-bottom:64px}
 header{position:sticky;top:0;z-index:40;background:rgba(3,24,46,.97);border-bottom:2px solid var(--emerald);padding:10px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
-.sellWrap{justify-self:start}.authWrap{justify-self:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.brand{display:flex;gap:8px;align-items:center;justify-self:center}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#03182e}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.35) translateY(9%)}
+.authWrap{justify-self:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.brand{display:flex;gap:8px;align-items:center;justify-self:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#03182e}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.35) translateY(9%)}
 h1{font-size:21px}h1 span{color:var(--gold)}.sub{font-size:8.5px;letter-spacing:1.1px;color:#4ade80;text-transform:uppercase;font-weight:800;white-space:nowrap}
 .btn{background:linear-gradient(135deg,var(--gold),var(--orange));color:#03182e;border:0;padding:10px 12px;border-radius:10px;font-weight:800;cursor:pointer}.btn.green{background:linear-gradient(135deg,#22c55e,#059669);color:#fff}.btn.dark{background:#0b2f4a;color:#fff;border:1px solid var(--border)}.btn.red{background:#dc2626;color:#fff}.btn:disabled{opacity:.5}
 .filters{padding:12px 14px;background:rgba(6,35,61,.8);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
@@ -34,12 +34,13 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 .banner{position:fixed;bottom:0;left:0;right:0;height:56px;background:#02101f;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);z-index:35}
 .flex{display:flex;gap:8px;flex-wrap:wrap}.flex .btn{flex:1}footer{padding:18px 14px 70px;text-align:center;font-size:11px;color:var(--muted)}footer a{color:var(--gold);cursor:pointer;margin:0 5px}
 .adminItem{background:#03182e;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;margin:7px 0}
+.menuBtn{width:100%;text-align:left;padding:14px;font-size:15px}
 @media(max-width:560px){h1{font-size:18px}.sub{font-size:7px;letter-spacing:.7px}.logo{width:40px;height:40px}header .btn{padding:9px 8px;font-size:12px}}
 </style></head><body>
 <header>
-<div class="sellWrap"><button class="btn" onclick="openSell()">+ Sell / List</button></div>
-<div class="brand"><div class="logo"><img src="logo.png"></div><div><h1>Afri<span>Bid</span></h1><p class="sub">Buy • Rent • Bid • Services</p></div></div>
-<div class="authWrap"><button class="btn dark" id="adminBtn" style="display:none" onclick="openAdmin()">👑 Admin</button><button class="btn dark" id="authBtn" onclick="authClick()">Login</button></div>
+<div></div>
+<div class="brand" onclick="logoTap()"><div class="logo"><img src="logo.png"></div><div><h1>Afri<span>Bid</span></h1><p class="sub">Buy • Rent • Bid • Services</p></div></div>
+<div class="authWrap"><button class="btn dark" id="authBtn" onclick="authClick()">Login</button></div>
 </header>
 <section class="filters">
 <div class="row"><select id="scope" onchange="render()"><option value="mine">🏠 My Country</option><option value="all">🌍 All Africa</option></select>
@@ -59,9 +60,19 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <br><br>AfriBid © 2026 • Africa's Marketplace • 18+ only</footer>
 <div class="modal" id="itemModal"><div class="sheet" id="itemContent"></div></div>
 <div class="modal" id="infoModal"><div class="sheet"><div class="head"><h2 id="infoTitle"></h2><button class="x" onclick="closeM('infoModal')">✕</button></div><p id="infoBody" style="font-size:13px;line-height:1.6;white-space:pre-line"></p></div></div>
+<div class="modal" id="meModal"><div class="sheet">
+<div class="head"><h2>👤 Me</h2><button class="x" onclick="closeM('meModal')">✕</button></div>
+<p class="small" id="meEmail"></p>
+<button class="btn menuBtn" onclick="meGo('My Listings')">📦 My listings</button>
+<button class="btn green menuBtn" onclick="closeM('meModal');openSell()">➕ List an item</button>
+<button class="btn dark menuBtn" onclick="meGo('My Unlocks')">🔓 My unlocks</button>
+<button class="btn dark menuBtn" onclick="meGo('Favourites')">❤️ Favourites</button>
+<button class="btn dark menuBtn" onclick="closeM('meModal');openSupport()">🆘 Support</button>
+<button class="btn red menuBtn" onclick="logout()">🚪 Logout</button>
+</div></div>
 <div class="modal" id="authModal"><div class="sheet">
-<div class="head"><h2>Login to AfriBid</h2><button class="x" onclick="closeM('authModal')">✕</button></div>
-<p class="small">Browse free. Google login required to sell, bid/offer, unlock, report, block and favourite.</p>
+<div class="head"><h2 id="authTitle">Login to AfriBid</h2><button class="x" onclick="closeM('authModal')">✕</button></div>
+<p class="small" id="authNote">Browse free. Google login required to sell, bid/offer, unlock, report, block and favourite.</p>
 <label class="check"><input type="checkbox" id="acceptTerms"><span>I am 18+, I accept Terms + Privacy. AfriBid only connects buyers and sellers. Payment/delivery outside AfriBid is at my own risk.</span></label>
 <button class="btn" style="padding:13px" onclick="googleLogin()">Continue with Google</button>
 </div></div>
@@ -118,22 +129,30 @@ const BIG=["Vehicles","Property Rent","Property Sale","Short Stay","Services","F
 const BANNED=["gun","firearm","pistol","rifle","weapon","cocaine","heroin","meth","cannabis for sale","fake passport","fake id","stolen phone","counterfeit","alcohol for sale","whisky","vodka","cigarettes","tobacco","prescription medicine","double your money","forex signal","betting tips","exam answers"];
 let store=JSON.parse(localStorage.getItem("afribid5")||"null");
 if(!store){store={ads:0,unlockDay:"",unlocks:0,offersDay:"",offersToday:0,seller:{name:"",phone:""},favs:[],myUnlocks:[],contacts:{},blocked:[],homeCountry:"",homeChanged:0,lang:"en"};save()}
-let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false;
+let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false;
 function save(){localStorage.setItem("afribid5",JSON.stringify(store))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function isAdmin(){return user&&user.email===ADMIN_EMAIL}
-function requireLogin(){if(banned){alert("Your account is banned. Contact support.");return false}if(user)return true;authModal.classList.add("open");return false}
-function authClick(){if(user){if(confirm("Logout "+user.email+"?"))auth.signOut()}else authModal.classList.add("open")}
-async function googleLogin(){if(!acceptTerms.checked)return alert("Tick 18+ Terms acceptance first");try{let r=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-await db.collection("users").doc(r.user.uid).set({email:r.user.email,name:r.user.displayName||"",homeCountry:store.homeCountry,lang:store.lang,termsVersion:TERMS_VERSION,termsAcceptedAt:Date.now(),lastSeen:Date.now()},{merge:true});closeM("authModal")}catch(e){alert(e.message)}}
+function requireLogin(){if(banned){alert("Your account is banned. Contact support.");return false}if(user)return true;pendingAdmin=false;authTitle.textContent="Login to AfriBid";authNote.textContent="Browse free. Google login required to sell, bid/offer, unlock, report, block and favourite.";authModal.classList.add("open");return false}
+function authClick(){if(user){meEmail.textContent=(user.displayName||"")+" • "+user.email;meModal.classList.add("open")}else requireLogin()}
+function meGo(v){closeM("meModal");view=v;initTabs();render();window.scrollTo(0,0)}
+function logout(){closeM("meModal");if(confirm("Logout "+user.email+"?"))auth.signOut()}
+async function logoTap(){logoTaps++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,900);if(logoTaps<3)return;logoTaps=0;
+if(isAdmin())return openAdmin();
+pendingAdmin=true;authTitle.textContent="Admin Login";authNote.textContent="Login with admin Gmail to open dashboard.";
+if(user){if(!confirm("You are logged in as "+user.email+", not admin. Logout and login as admin?")){pendingAdmin=false;return}await auth.signOut()}
+authModal.classList.add("open")}
+async function googleLogin(){if(!acceptTerms.checked)return alert("Tick 18+ Terms acceptance first");try{let r=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());user=r.user;
+await db.collection("users").doc(r.user.uid).set({email:r.user.email,name:r.user.displayName||"",homeCountry:store.homeCountry,lang:store.lang,termsVersion:TERMS_VERSION,termsAcceptedAt:Date.now(),lastSeen:Date.now()},{merge:true});closeM("authModal");
+if(pendingAdmin){pendingAdmin=false;if(isAdmin())setTimeout(openAdmin,600);else alert("Not admin. This Gmail cannot open dashboard.")}}catch(e){alert(e.message)}}
 function mergeListings(){let map={};[...publicListings,...myListings,...adminListings].forEach(i=>map[i.docId||i.id]=i);listings=Object.values(map).sort((a,b)=>(b.created||0)-(a.created||0));render()}
 auth.onAuthStateChanged(async u=>{user=u;banned=false;myListings=[];adminListings=[];
 if(unsubMine)unsubMine();if(unsubAdmin)unsubAdmin();
-if(u&&!isAdmin()){try{let b=await db.collection("bans").doc(u.uid).get();banned=b.exists&&(!b.data().until||b.data().until>Date.now())}catch(e){}}
+if(u&&!isAdmin()){try{let b=await db.collection("bans").doc(u.uid).get();banned=b.exists&&(b.data().permanent||b.data().until>Date.now())}catch(e){}}
 if(u){unsubMine=db.collection("listings").where("ownerUid","==",u.uid).onSnapshot(s=>{myListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},()=>{})}
 if(isAdmin()){unsubAdmin=db.collection("listings").onSnapshot(s=>{adminListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},()=>{})}
-authBtn.textContent=u?(isAdmin()?"👑 Admin":"👤 "+(u.displayName||u.email).split("@")[0]):"Login";
-adminBtn.style.display=isAdmin()?"block":"none";adminBar.classList.toggle("admin",isAdmin());mergeListings()});
+authBtn.textContent=u?"👤 Me":"Login";
+adminBar.classList.toggle("admin",isAdmin());mergeListings()});
 async function deleteAccount(){if(!requireLogin())return;if(!confirm("Delete your AfriBid account record? Your listings will be marked deleted."))return;
 for(let i of listings.filter(x=>x.ownerUid==user.uid&&x.docId))await db.collection("listings").doc(i.docId).update({status:"deleted"});
 await db.collection("users").doc(user.uid).delete();alert("Account data deleted. You will be logged out.");auth.signOut()}
@@ -244,7 +263,7 @@ async function warnSeller(uid,listingId){let msg=prompt("Warning message to sell
 async function banUser(uid,days){if(!uid)return alert("No owner UID");if(!confirm(days?"Ban seller 30 days?":"Permanent ban seller?"))return;
 await db.collection("bans").doc(uid).set({uid,until:days?Date.now()+days*864e5:0,permanent:!days,admin:user.email,at:Date.now()});
 await db.collection("adminActions").add({action:days?"ban30":"banPermanent",uid,admin:user.email,at:Date.now()});alert("Seller banned")}
-async function openAdmin(){if(!isAdmin())return;adminModal.classList.add("open");adminStats.textContent="Loading...";adminList.innerHTML="";
+async function openAdmin(){if(!isAdmin())return alert("Not admin");adminModal.classList.add("open");adminStats.textContent="Loading...";adminList.innerHTML="";
 let now=Date.now(),today=new Date().setHours(0,0,0,0),live=listings.filter(i=>i.status=="live"&&i.expires>now),pending=listings.filter(i=>i.status=="pending"),hidden=listings.filter(i=>i.status=="hidden"),newToday=listings.filter(i=>i.created>=today);
 let byCountry={};live.forEach(i=>byCountry[i.country]=(byCountry[i.country]||0)+1);
 let usersCount="?",unlocksCount="?",unlocksToday="?";
@@ -306,7 +325,7 @@ function showInfo(k){let info={
 terms:["Terms of Use","AfriBid connects buyers and sellers only. AfriBid does not own, inspect, deliver, or guarantee items, rentals, animals, or services.\n\n18+ only. Prohibited: weapons, drugs, stolen/counterfeit goods, adult/sexual services, trafficking, fake documents, exam cheating, loans/forex/crypto schemes, betting tips, prescription medicine, alcohol/tobacco, illegal wildlife, anything illegal in seller country.\n\nAnimals allowed with care rules. Jobs later, not at launch.\n\nPayment/delivery outside AfriBid at your own risk. AfriBid may hide/delete listings and ban accounts/phones."],
 privacy:["Privacy Policy","We store Google account email/name, home country, language, listings, photos, offers, reports, support tickets, terms acceptance, and seller contact details.\n\nSeller phone and exact location are in a private vault and released after unlock. Offer WhatsApp is shared with that seller only.\n\nWe use Firebase, Cloudinary, AdMob in Android app, and translation services. Delete account inside app or contact afribid.africa@gmail.com."],
 safety:["Safety Rules","Meet in a public place. Inspect before paying. Never pay deposit/rent before viewing. Never share OTP codes. Report scams. Block abusive sellers."],
-help:["Help / FAQ","How to post: Login with Google, tap Sell/List, fill details, watch required ads.\n\nUnlock: phone and location are separate, 1 ad each, max 10 unlocks/day.\n\nOffers/bids: same-country only unless seller allows cross-border for big categories.\n\nAuction: bid in last 5 minutes extends by 5 minutes.\n\nSupport reply target: 48 hours."]};
+help:["Help / FAQ","How to post: Login with Google, tap Me, tap List an item, fill details, watch required ads.\n\nUnlock: phone and location are separate, 1 ad each, max 10 unlocks/day.\n\nOffers/bids: same-country only unless seller allows cross-border for big categories.\n\nAuction: bid in last 5 minutes extends by 5 minutes.\n\nSupport reply target: 48 hours."]};
 infoTitle.textContent=info[k][0];infoBody.textContent=info[k][1];infoModal.classList.add("open")}
 function closeM(id){document.getElementById(id).classList.remove("open")}
 init();
