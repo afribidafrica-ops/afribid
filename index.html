@@ -7,9 +7,10 @@
 :root{--border:#0e4d3a;--gold:#ffc61a;--orange:#f97316;--green:#22c55e;--emerald:#059669;--red:#ef4444;--muted:#a7c4bc}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 body{background:linear-gradient(160deg,#03182e,#042f2e 55%,#052e16);color:#f8fafc;min-height:100vh;padding-bottom:64px}
-header{position:sticky;top:0;z-index:40;background:rgba(3,24,46,.97);border-bottom:2px solid var(--emerald);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.brand{display:flex;gap:10px;align-items:center}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 6%;transform:scale(2.15)}
-h1{font-size:21px}h1 span{color:var(--gold)}.sub{font-size:8.5px;letter-spacing:1.1px;color:#4ade80;text-transform:uppercase;font-weight:800}
+header{position:sticky;top:0;z-index:40;background:rgba(3,24,46,.97);border-bottom:2px solid var(--emerald);padding:10px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
+.sellWrap{justify-self:start}.authWrap{justify-self:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.brand{display:flex;gap:8px;align-items:center;justify-self:center}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#03182e}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.35) translateY(9%)}
+h1{font-size:21px}h1 span{color:var(--gold)}.sub{font-size:8.5px;letter-spacing:1.1px;color:#4ade80;text-transform:uppercase;font-weight:800;white-space:nowrap}
 .btn{background:linear-gradient(135deg,var(--gold),var(--orange));color:#03182e;border:0;padding:10px 12px;border-radius:10px;font-weight:800;cursor:pointer}.btn.green{background:linear-gradient(135deg,#22c55e,#059669);color:#fff}.btn.dark{background:#0b2f4a;color:#fff;border:1px solid var(--border)}.btn.red{background:#dc2626;color:#fff}.btn:disabled{opacity:.5}
 .filters{padding:12px 14px;background:rgba(6,35,61,.8);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -32,11 +33,14 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 .spin{width:54px;height:54px;border:5px solid #0b2f4a;border-top-color:var(--gold);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
 .banner{position:fixed;bottom:0;left:0;right:0;height:56px;background:#02101f;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);z-index:35}
 .flex{display:flex;gap:8px;flex-wrap:wrap}.flex .btn{flex:1}footer{padding:18px 14px 70px;text-align:center;font-size:11px;color:var(--muted)}footer a{color:var(--gold);cursor:pointer;margin:0 5px}
-.adminItem{background:#03182e;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px}
+.adminItem{background:#03182e;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;margin:7px 0}
+@media(max-width:560px){h1{font-size:18px}.sub{font-size:7px;letter-spacing:.7px}.logo{width:40px;height:40px}header .btn{padding:9px 8px;font-size:12px}}
 </style></head><body>
-<header><div class="brand"><div class="logo"><img src="logo.png"></div><div><h1>Afri<span>Bid</span></h1><p class="sub">Buy • Rent • Bid • Services</p></div></div>
-<div class="flex"><button class="btn dark" id="adminBtn" style="display:none" onclick="openAdmin()">👑 Admin</button><button class="btn dark" id="authBtn" onclick="authClick()">Login</button><button class="btn" onclick="openSell()">+ Sell / List</button></div></header>
-
+<header>
+<div class="sellWrap"><button class="btn" onclick="openSell()">+ Sell / List</button></div>
+<div class="brand"><div class="logo"><img src="logo.png"></div><div><h1>Afri<span>Bid</span></h1><p class="sub">Buy • Rent • Bid • Services</p></div></div>
+<div class="authWrap"><button class="btn dark" id="adminBtn" style="display:none" onclick="openAdmin()">👑 Admin</button><button class="btn dark" id="authBtn" onclick="authClick()">Login</button></div>
+</header>
 <section class="filters">
 <div class="row"><select id="scope" onchange="render()"><option value="mine">🏠 My Country</option><option value="all">🌍 All Africa</option></select>
 <select id="langSel" onchange="setLang(this.value)"><option value="en">English</option><option value="fr">Français</option><option value="pt">Português</option><option value="ar">العربية</option><option value="sw">Kiswahili</option><option value="ha">Hausa</option></select></div>
@@ -53,29 +57,24 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <footer><img src="logo.png" style="width:90px;border-radius:16px"><br><br>
 <a onclick="showInfo('terms')">Terms</a><a onclick="showInfo('privacy')">Privacy</a><a onclick="showInfo('safety')">Safety</a><a onclick="showInfo('help')">Help</a><a onclick="openSupport()">Support</a><a onclick="deleteAccount()">Delete Account</a>
 <br><br>AfriBid © 2026 • Africa's Marketplace • 18+ only</footer>
-
 <div class="modal" id="itemModal"><div class="sheet" id="itemContent"></div></div>
 <div class="modal" id="infoModal"><div class="sheet"><div class="head"><h2 id="infoTitle"></h2><button class="x" onclick="closeM('infoModal')">✕</button></div><p id="infoBody" style="font-size:13px;line-height:1.6;white-space:pre-line"></p></div></div>
-
 <div class="modal" id="authModal"><div class="sheet">
 <div class="head"><h2>Login to AfriBid</h2><button class="x" onclick="closeM('authModal')">✕</button></div>
 <p class="small">Browse free. Google login required to sell, bid/offer, unlock, report, block and favourite.</p>
 <label class="check"><input type="checkbox" id="acceptTerms"><span>I am 18+, I accept Terms + Privacy. AfriBid only connects buyers and sellers. Payment/delivery outside AfriBid is at my own risk.</span></label>
 <button class="btn" style="padding:13px" onclick="googleLogin()">Continue with Google</button>
 </div></div>
-
 <div class="modal" id="supportModal"><div class="sheet">
 <div class="head"><h2>Contact Support</h2><button class="x" onclick="closeM('supportModal')">✕</button></div>
 <select id="supCat"><option>Listing problem</option><option>Scam report</option><option>Account</option><option>Other</option></select>
 <textarea id="supMsg" placeholder="Describe problem. Reply target within 48 hours."></textarea>
 <button class="btn green" onclick="sendSupport()">Send Support Ticket</button>
 </div></div>
-
 <div class="modal" id="adminModal"><div class="sheet">
 <div class="head"><h2>Admin Dashboard (English)</h2><button class="x" onclick="closeM('adminModal')">✕</button></div>
 <div id="adminStats" class="tier"></div><div id="adminList"></div>
 </div></div>
-
 <div class="modal" id="sellModal"><div class="sheet">
 <div class="head"><h2>List on AfriBid</h2><button class="x" onclick="closeM('sellModal')">✕</button></div>
 <div><label>Your name</label><input id="sName"></div>
@@ -101,10 +100,8 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <div class="tier" id="tierBox"></div>
 <button class="btn" style="padding:13px" id="sellBtn" onclick="sellerAdStep()">Watch Ad to Publish</button>
 </div></div>
-
 <div class="ad" id="adOverlay"><img src="logo.png" style="width:110px;border-radius:20px"><div class="spin"></div><h3 id="adTitle" style="color:var(--gold)"></h3><p style="color:var(--muted)">Reward in <span id="adCount">3</span>s. Close early = no reward in real app.</p></div>
 <div class="banner">[ AdMob Banner Slot - active in Android app ]</div>
-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -121,22 +118,26 @@ const BIG=["Vehicles","Property Rent","Property Sale","Short Stay","Services","F
 const BANNED=["gun","firearm","pistol","rifle","weapon","cocaine","heroin","meth","cannabis for sale","fake passport","fake id","stolen phone","counterfeit","alcohol for sale","whisky","vodka","cigarettes","tobacco","prescription medicine","double your money","forex signal","betting tips","exam answers"];
 let store=JSON.parse(localStorage.getItem("afribid5")||"null");
 if(!store){store={ads:0,unlockDay:"",unlocks:0,offersDay:"",offersToday:0,seller:{name:"",phone:""},favs:[],myUnlocks:[],contacts:{},blocked:[],homeCountry:"",homeChanged:0,lang:"en"};save()}
-let listings=[],view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false;
+let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false;
 function save(){localStorage.setItem("afribid5",JSON.stringify(store))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function isAdmin(){return user&&user.email===ADMIN_EMAIL}
 function requireLogin(){if(banned){alert("Your account is banned. Contact support.");return false}if(user)return true;authModal.classList.add("open");return false}
 function authClick(){if(user){if(confirm("Logout "+user.email+"?"))auth.signOut()}else authModal.classList.add("open")}
 async function googleLogin(){if(!acceptTerms.checked)return alert("Tick 18+ Terms acceptance first");try{let r=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-await db.collection("users").doc(r.user.uid).set({email:r.user.email,name:r.user.displayName||"",homeCountry:store.homeCountry,lang:store.lang,termsVersion:TERMS_VERSION,termsAcceptedAt:Date.now()},{merge:true});closeM("authModal")}catch(e){alert(e.message)}}
-auth.onAuthStateChanged(async u=>{user=u;banned=false;
+await db.collection("users").doc(r.user.uid).set({email:r.user.email,name:r.user.displayName||"",homeCountry:store.homeCountry,lang:store.lang,termsVersion:TERMS_VERSION,termsAcceptedAt:Date.now(),lastSeen:Date.now()},{merge:true});closeM("authModal")}catch(e){alert(e.message)}}
+function mergeListings(){let map={};[...publicListings,...myListings,...adminListings].forEach(i=>map[i.docId||i.id]=i);listings=Object.values(map).sort((a,b)=>(b.created||0)-(a.created||0));render()}
+auth.onAuthStateChanged(async u=>{user=u;banned=false;myListings=[];adminListings=[];
+if(unsubMine)unsubMine();if(unsubAdmin)unsubAdmin();
 if(u&&!isAdmin()){try{let b=await db.collection("bans").doc(u.uid).get();banned=b.exists&&(!b.data().until||b.data().until>Date.now())}catch(e){}}
+if(u){unsubMine=db.collection("listings").where("ownerUid","==",u.uid).onSnapshot(s=>{myListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},()=>{})}
+if(isAdmin()){unsubAdmin=db.collection("listings").onSnapshot(s=>{adminListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},()=>{})}
 authBtn.textContent=u?(isAdmin()?"👑 Admin":"👤 "+(u.displayName||u.email).split("@")[0]):"Login";
-adminBtn.style.display=isAdmin()?"block":"none";adminBar.classList.toggle("admin",isAdmin());render()});
+adminBtn.style.display=isAdmin()?"block":"none";adminBar.classList.toggle("admin",isAdmin());mergeListings()});
 async function deleteAccount(){if(!requireLogin())return;if(!confirm("Delete your AfriBid account record? Your listings will be marked deleted."))return;
 for(let i of listings.filter(x=>x.ownerUid==user.uid&&x.docId))await db.collection("listings").doc(i.docId).update({status:"deleted"});
 await db.collection("users").doc(user.uid).delete();alert("Account data deleted. You will be logged out.");auth.signOut()}
-function loadListings(){db.collection("listings").orderBy("created","desc").onSnapshot(s=>{listings=s.docs.map(d=>({docId:d.id,...d.data()}));render()},e=>alert("Could not load listings: "+e.message))}
+function loadListings(){db.collection("listings").where("status","==","live").onSnapshot(s=>{publicListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},e=>alert("Could not load listings: "+e.message))}
 async function updateListing(i,f){Object.assign(i,f);if(i.docId)await db.collection("listings").doc(i.docId).update(f)}
 function playAd(title,cb){let n=3;adTitle.textContent=title;adCount.textContent=n;adOverlay.classList.add("open");let t=setInterval(()=>{n--;adCount.textContent=n;if(n<=0){clearInterval(t);adOverlay.classList.remove("open");store.ads++;save();updateBar();cb()}},1000)}
 function updateBar(){let today=new Date().toDateString();if(store.unlockDay!==today){store.unlockDay=today;store.unlocks=0}if(store.offersDay!==today){store.offersDay=today;store.offersToday=0}save();adsCount.textContent=store.ads;unlockCount.textContent=store.unlocks}
@@ -160,7 +161,7 @@ function typeChanged(){auctionRow.style.display=sType.value=="Auction"?"grid":"n
 function timeLeft(ts){let d=ts-Date.now();if(d<=0)return"Ended";let h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+m+"m"}
 function canAct(i){return i.country==store.homeCountry||(i.crossBorder&&BIG.includes(i.cat))||isAdmin()}
 function render(){if(!document.getElementById("q"))return;let qq=q.value.toLowerCase(),fc=scope.value=="mine"?store.homeCountry:fCountry.value,city=fCity.value,cat=fCat.value,sort=fSort.value,now=Date.now();
-let list=listings.filter(i=>(i.status=="live"||(isAdmin()&&i.status=="hidden"))&&i.expires>now&&!store.blocked.includes(i.ownerUid));
+let list=listings.filter(i=>(i.status=="live"||(isAdmin()&&(i.status=="hidden"||i.status=="pending")))&&i.expires>now&&!store.blocked.includes(i.ownerUid));
 if(view=="Featured")list=list.filter(i=>i.boost>now);
 if(view=="Ending Soon")list=list.filter(i=>i.type=="Auction"&&i.auctionEnd>now);
 if(view=="My Listings")list=listings.filter(i=>user&&i.ownerUid==user.uid&&i.status!="deleted");
@@ -168,7 +169,7 @@ if(view=="Favourites")list=list.filter(i=>store.favs.includes(i.id));
 if(view=="My Unlocks")list=listings.filter(i=>store.myUnlocks.some(k=>k.startsWith(i.id+":")));
 list=list.filter(i=>(fc=="ALL"||i.country==fc)&&(city=="ALL"||scope.value=="mine"||i.city==city)&&(cat=="ALL"||i.cat==cat)&&(fType.value=="ALL"||i.type==fType.value)&&(!fMax.value||usd(i)<=parseFloat(fMax.value))&&(!fPhotos.value||(i.photos&&i.photos.length))&&(!qq||(i.title+" "+i.desc+" "+i.city+" "+(i.area||"")+" "+i.cat+" "+i.seller).toLowerCase().includes(qq)));
 list.sort((a,b)=>sort=="low"?usd(a)-usd(b):sort=="high"?usd(b)-usd(a):sort=="end"?(a.auctionEnd||9e15)-(b.auctionEnd||9e15):b.created-a.created);
-grid.innerHTML=list.length?list.map(i=>`<div class="card" onclick="openItem(${i.id})"><div class="imgwrap">${i.photos&&i.photos[0]?`<img src="${i.photos[0]}">`:`<div class="noimg">${ICON[i.cat]||"📦"}</div>`}<span class="badge">${DATA[i.country]?.flag||"🌍"} ${esc(i.country)}</span>${i.boost>now?'<span class="feat">⭐ Featured</span>':""}${i.type=="Auction"?`<span class="timer">⏱ ${timeLeft(i.auctionEnd)}</span>`:""}</div><div class="body"><div class="cat">${esc(i.cat)} • ${esc(i.type)} ${i.status=="hidden"?"• HIDDEN":""}</div><div class="title">${esc(i.title)}</div><div class="loc">📍 ${esc(i.city)}${i.area?", "+esc(i.area):""}</div><div class="price">${i.cur} ${Number(i.price).toLocaleString()}${esc(i.period)}</div><div class="small">≈ $${usd(i).toFixed(0)} USD • ${i.type=="Auction"?(i.bids||0)+" bids":(i.offers||[]).length+" offers"} • ${timeLeft(i.expires)} left</div></div></div>`).join("")
+grid.innerHTML=list.length?list.map(i=>`<div class="card" onclick="openItem(${i.id})"><div class="imgwrap">${i.photos&&i.photos[0]?`<img src="${i.photos[0]}">`:`<div class="noimg">${ICON[i.cat]||"📦"}</div>`}<span class="badge">${DATA[i.country]?.flag||"🌍"} ${esc(i.country)}</span>${i.boost>now?'<span class="feat">⭐ Featured</span>':""}${i.type=="Auction"?`<span class="timer">⏱ ${timeLeft(i.auctionEnd)}</span>`:""}</div><div class="body"><div class="cat">${esc(i.cat)} • ${esc(i.type)} ${i.status!="live"?"• "+esc(i.status.toUpperCase()):""}</div><div class="title">${esc(i.title)}</div><div class="loc">📍 ${esc(i.city)}${i.area?", "+esc(i.area):""}</div><div class="price">${i.cur} ${Number(i.price).toLocaleString()}${esc(i.period)}</div><div class="small">≈ $${usd(i).toFixed(0)} USD • ${i.type=="Auction"?(i.bids||0)+" bids":(i.offers||[]).length+" offers"} • ${timeLeft(i.expires)} left</div></div></div>`).join("")
 :`<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No listings in ${fc=="ALL"?"Africa":esc(fc)} yet. Be the first to list, it is free.</p>`}
 function isUnlocked(id,k){return store.myUnlocks.includes(id+":"+k)}
 function offerLine(i,o,idx){let exp=o.at+48*36e5<Date.now();return `<div class="adminItem">${esc(o.name)}: <b>${i.cur} ${Number(o.amount).toLocaleString()}</b> ${esc(o.message||"")} • ${exp?"Expired":esc(o.status||"pending")}<br>${o.phone?`<a style="color:#6ee7b7" href="https://wa.me/${o.phone.replace(/[^0-9]/g,"")}" target="_blank">WhatsApp buyer</a>`:""} <button class="btn green" onclick="offerStatus(${i.id},${idx},'accepted')">Accept</button> <button class="btn dark" onclick="offerStatus(${i.id},${idx},'rejected')">Reject</button></div>`}
@@ -196,7 +197,7 @@ ${mine?`<div class="tier"><b>My listing offers/bids</b></div>${(i.offers||[]).le
 <div class="flex"><button class="btn dark" onclick="editListing(${i.id})">Edit</button><button class="btn dark" onclick="markStatus(${i.id},'sold')">Mark Sold/Taken</button><button class="btn dark" onclick="markStatus(${i.id},'live')">Available</button><button class="btn red" onclick="deleteListing(${i.id})">Delete</button></div>`:""}
 ${isAdmin()?`<div class="tier">Admin: Reports ${i.reports||0} • Status ${esc(i.status)} • Owner ${esc(i.ownerUid||"")}</div>
 <div class="flex"><button class="btn green" onclick="markStatus(${i.id},'live')">Restore/Approve</button><button class="btn dark" onclick="markStatus(${i.id},'hidden')">Hide</button><button class="btn red" onclick="adminDelete(${i.id})">Delete Listing</button></div>
-<div class="flex"><button class="btn dark" onclick="banUser('${i.ownerUid||""}',30)">Ban Seller 30 Days</button><button class="btn red" onclick="banUser('${i.ownerUid||""}',0)">Permanent Ban</button></div>`:""}`;
+<div class="flex"><button class="btn dark" onclick="warnSeller('${i.ownerUid||""}',${i.id})">Warn Seller</button><button class="btn dark" onclick="banUser('${i.ownerUid||""}',30)">Ban Seller 30 Days</button><button class="btn red" onclick="banUser('${i.ownerUid||""}',0)">Permanent Ban</button></div>`:""}`;
 itemModal.classList.add("open")}
 async function offerStatus(id,idx,status){let i=listings.find(x=>x.id==id),offers=[...(i.offers||[])];offers[idx]={...offers[idx],status};await updateListing(i,{offers});openItem(id)}
 async function makeOffer(id){if(!requireLogin())return;updateBar();let i=listings.find(x=>x.id==id),v=parseFloat(offerVal.value);
@@ -215,7 +216,10 @@ if(!canAct(i))return alert("Same-country only unless seller allows cross-border"
 if(user.uid==i.ownerUid)return openItem(id);if(store.unlocks>=10)return alert("Daily unlock limit 10 reached");
 if(!confirm("Safety: Meet public, inspect first, never pay deposit before viewing. Payment outside AfriBid at your own risk. Continue?"))return;
 playAd(kind=="loc"?"Unlocking exact location...":"Unlocking seller contact...",async()=>{
-try{if(i.docId){let d=await db.collection("listings").doc(i.docId).collection("private").doc("contact").get();if(d.exists)store.contacts[id]=d.data()}}catch(e){alert("Unlock failed: "+e.message);return}
+try{
+await db.collection("unlocks").doc(user.uid+"_"+i.docId+"_"+kind).set({uid:user.uid,email:user.email,listingId:id,docId:i.docId,kind,createdAt:Date.now()});
+if(i.docId){let d=await db.collection("listings").doc(i.docId).collection("private").doc("contact").get();if(d.exists)store.contacts[id]=d.data();else{alert("Seller contact not found. Old test listing must be deleted and reposted.");return}}
+}catch(e){alert("Unlock failed: "+e.message);return}
 store.unlocks++;let key=id+":"+kind;if(!store.myUnlocks.includes(key))store.myUnlocks.push(key);save();updateBar();openItem(id)})}
 function fav(id){if(!requireLogin())return;store.favs=store.favs.includes(id)?store.favs.filter(x=>x!=id):[...store.favs,id];save();openItem(id)}
 function blockSeller(uid){if(!requireLogin()||!uid)return;if(confirm("Block this seller? Their listings will disappear for you.")){store.blocked.push(uid);save();closeM("itemModal");render()}}
@@ -236,20 +240,32 @@ async function deleteListing(id){if(confirm("Delete your listing?")){let i=listi
 async function editListing(id){let i=listings.find(x=>x.id==id);let title=prompt("Title",i.title);if(!title)return;let price=parseFloat(prompt("Price",i.price));let desc=prompt("Description",i.desc);
 await updateListing(i,{title,price:price||i.price,desc:desc||i.desc,editedAt:Date.now()});render();openItem(id)}
 async function adminDelete(id){let i=listings.find(x=>x.id==id);if(confirm("Admin delete permanently?")){await db.collection("adminActions").add({action:"delete",listingId:id,title:i.title,admin:user.email,at:Date.now()});await db.collection("listings").doc(i.docId).delete();closeM("itemModal")}}
+async function warnSeller(uid,listingId){let msg=prompt("Warning message to seller");if(!msg)return;await db.collection("warnings").add({uid,listingId,message:msg,admin:user.email,at:Date.now()});alert("Warning saved")}
 async function banUser(uid,days){if(!uid)return alert("No owner UID");if(!confirm(days?"Ban seller 30 days?":"Permanent ban seller?"))return;
 await db.collection("bans").doc(uid).set({uid,until:days?Date.now()+days*864e5:0,permanent:!days,admin:user.email,at:Date.now()});
 await db.collection("adminActions").add({action:days?"ban30":"banPermanent",uid,admin:user.email,at:Date.now()});alert("Seller banned")}
 async function openAdmin(){if(!isAdmin())return;adminModal.classList.add("open");adminStats.textContent="Loading...";adminList.innerHTML="";
-let now=Date.now(),live=listings.filter(i=>i.status=="live"&&i.expires>now),hidden=listings.filter(i=>i.status=="hidden");
+let now=Date.now(),today=new Date().setHours(0,0,0,0),live=listings.filter(i=>i.status=="live"&&i.expires>now),pending=listings.filter(i=>i.status=="pending"),hidden=listings.filter(i=>i.status=="hidden"),newToday=listings.filter(i=>i.created>=today);
 let byCountry={};live.forEach(i=>byCountry[i.country]=(byCountry[i.country]||0)+1);
-adminStats.innerHTML=`Live: ${live.length} • Hidden/reported: ${hidden.length} • Total listings: ${listings.length}<br>By country: ${Object.entries(byCountry).map(x=>esc(x[0])+": "+x[1]).join(", ")||"none"}`;
-let html="<h3>Reports / Hidden First</h3>"+(hidden.length?hidden.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • Reports ${i.reports||0}<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review</button></div>`).join(""):'<p class="small">No hidden listings</p>');
+let usersCount="?",unlocksCount="?",unlocksToday="?";
+try{usersCount=(await db.collection("users").get()).size}catch(e){}
+try{let u=await db.collection("unlocks").get();unlocksCount=u.size;unlocksToday=u.docs.filter(d=>(d.data().createdAt||0)>=today).length}catch(e){}
+adminStats.innerHTML=`Live: ${live.length} • Pending: ${pending.length} • Hidden/reported: ${hidden.length} • Total: ${listings.length}<br>New today: ${newToday.length} • Users: ${usersCount} • Unlocks: ${unlocksCount} • Unlocks today: ${unlocksToday}<br>By country: ${Object.entries(byCountry).map(x=>esc(x[0])+": "+x[1]).join(", ")||"none"}`;
+let html="<h3>Pending High-Risk Listings</h3>"+(pending.length?pending.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.cur)} ${Number(i.price).toLocaleString()}<br>${esc(i.country)}, ${esc(i.city)} • ${esc(i.cat)} • ${esc(i.ownerEmail||"")}<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review / Approve</button></div>`).join(""):'<p class="small">No pending listings</p>');
+html+="<h3 style='margin-top:12px'>Reports / Hidden</h3>"+(hidden.length?hidden.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • Reports ${i.reports||0}<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review</button></div>`).join(""):'<p class="small">No hidden listings</p>');
+try{let r=await db.collection("reports").orderBy("at","desc").limit(30).get();let reps=r.docs.map(d=>d.data()).sort((a,b)=>(b.severe?1:0)-(a.severe?1:0));
+html+="<h3 style='margin-top:12px'>Latest Reports, Severe First</h3>"+(reps.length?reps.map(x=>`<div class="adminItem"><b>${esc(x.title||"")}</b> Reason ${esc(x.reason)} ${x.severe?"SEVERE":""}<br>${esc(x.country||"")} • ${esc(x.email||"")}</div>`).join(""):'<p class="small">No reports</p>')}catch(e){}
 try{let t=await db.collection("townRequests").where("status","==","pending").get();
-html+="<h3 style='margin-top:12px'>Other Towns Waiting Approval</h3>"+(t.empty?'<p class="small">None</p>':t.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.town)}, ${esc(x.country)} <button class="btn green" onclick="approveTown('${d.id}')">Approve</button></div>`}).join(""))}catch(e){}
+html+="<h3 style='margin-top:12px'>Other Towns Waiting Approval</h3>"+(t.empty?'<p class="small">None</p>':t.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.town)}, ${esc(x.country)}<br><button class="btn green" onclick="approveTown('${d.id}')">Approve</button> <button class="btn red" onclick="rejectTown('${d.id}')">Reject</button></div>`}).join(""))}catch(e){}
 try{let s=await db.collection("support").orderBy("at","desc").limit(20).get();
-html+="<h3 style='margin-top:12px'>Support Tickets</h3>"+(s.empty?'<p class="small">None</p>':s.docs.map(d=>{let x=d.data();return `<div class="adminItem"><b>${esc(x.category)}</b> ${esc(x.email)} ${esc(x.country||"")}<br>${esc(x.message)}</div>`}).join(""))}catch(e){}
+html+="<h3 style='margin-top:12px'>Support Tickets</h3>"+(s.empty?'<p class="small">None</p>':s.docs.map(d=>{let x=d.data();return `<div class="adminItem"><b>${esc(x.category)}</b> ${esc(x.email)} ${esc(x.country||"")}<br>${esc(x.message)}<br><span class="small">Reply: ${esc(x.reply||"none")}</span><br><button class="btn dark" onclick="replySupport('${d.id}')">Reply</button></div>`}).join(""))}catch(e){}
+try{let b=await db.collection("bans").get();
+html+="<h3 style='margin-top:12px'>Banned Users</h3>"+(b.empty?'<p class="small">No bans</p>':b.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.uid)} ${x.permanent?"permanent":"until "+new Date(x.until).toLocaleDateString()}<br><button class="btn green" onclick="unbanUser('${d.id}')">Unban</button></div>`}).join(""))}catch(e){}
 adminList.innerHTML=html}
-async function approveTown(id){await db.collection("townRequests").doc(id).update({status:"approved",admin:user.email,at:Date.now()});openAdmin()}
+async function approveTown(id){let d=await db.collection("townRequests").doc(id).get(),x=d.data();await db.collection("towns").add({name:x.town,country:x.country,at:Date.now()});await db.collection("townRequests").doc(id).update({status:"approved",admin:user.email,at:Date.now()});openAdmin()}
+async function rejectTown(id){await db.collection("townRequests").doc(id).update({status:"rejected",admin:user.email,at:Date.now()});openAdmin()}
+async function replySupport(id){let reply=prompt("Reply to user");if(!reply)return;await db.collection("support").doc(id).update({reply,status:"answered",admin:user.email});openAdmin()}
+async function unbanUser(id){await db.collection("bans").doc(id).delete();openAdmin()}
 function openSupport(){if(!requireLogin())return;supportModal.classList.add("open")}
 async function sendSupport(){await db.collection("support").add({category:supCat.value,message:supMsg.value,uid:user.uid,email:user.email,country:store.homeCountry,lang:store.lang,at:Date.now(),status:"open"});closeM("supportModal");alert("Support ticket sent. Reply target within 48 hours.")}
 function openSell(){if(!requireLogin())return;sellerDone=0;photoData=[];uploadingPhotos=false;sPhotos.value="";photoPrev.innerHTML="";photoStatus.textContent="";postAccept.checked=false;
