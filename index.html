@@ -7,17 +7,15 @@
 <style>
 :root{--border:#0e4d3a;--gold:#ffc61a;--orange:#f97316;--green:#22c55e;--emerald:#059669;--red:#ef4444;--muted:#a7c4bc}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-body{background:linear-gradient(160deg,#03182e,#042f2e 55%,#052e16);color:#f8fafc;min-height:100vh;padding-bottom:150px}
+body{background:linear-gradient(160deg,#03182e,#042f2e 55%,#052e16);color:#f8fafc;min-height:100vh;padding-bottom:130px}
 header{position:sticky;top:0;z-index:40;background:rgba(3,24,46,.97);border-bottom:2px solid var(--emerald);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .authWrap{display:flex;gap:6px}
 .brand{display:flex;gap:8px;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#03182e}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.35) translateY(9%)}
 h1{font-size:24px}h1 span{color:var(--gold)}.sub{font-size:9px;letter-spacing:1px;color:#4ade80;text-transform:uppercase;font-weight:800;white-space:nowrap}
 .btn{background:linear-gradient(135deg,var(--gold),var(--orange));color:#03182e;border:0;padding:10px 12px;border-radius:10px;font-weight:800;cursor:pointer}.btn.green{background:linear-gradient(135deg,#22c55e,#059669);color:#fff}.btn.dark{background:#0b2f4a;color:#fff;border:1px solid var(--border)}.btn.red{background:#dc2626;color:#fff}.btn:disabled{opacity:.5}
 .filters{display:none}.tabs{display:none}footer{display:none}
-.countryrow{display:flex;align-items:center;gap:8px;margin:10px 12px 0;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-weight:800}
-.countryrow button{margin-left:auto;background:var(--gold);border:0;border-radius:999px;padding:7px 12px;font-weight:900;cursor:pointer}
-.chiprow{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}.chiprow::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;border:1px solid var(--border);background:#06233d;color:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}.chip.on{background:var(--gold);color:#03182e}
+.countryrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 12px 0}
+.countryrow button{background:rgba(255,255,255,.08);border:1px solid var(--border);color:#fff;border-radius:12px;padding:10px 8px;font-weight:900;cursor:pointer;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 2px}
 .catTile{background:#06233d;border:1px solid var(--border);border-radius:14px;padding:9px 4px;text-align:center;font-size:11px;font-weight:700;cursor:pointer;color:#fff}.catTile .ic{font-size:22px;display:block}.catTile.on{border-color:var(--gold);background:#3a2d05}
 .filterbar{display:flex;gap:8px;padding:10px 12px 0}.filterbar button{flex:1}
@@ -27,7 +25,7 @@ h1{font-size:24px}h1 span{color:var(--gold)}.sub{font-size:9px;letter-spacing:1p
 .countryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.countryGrid button{text-align:left}
 .bottombar{position:fixed;left:0;right:0;bottom:56px;background:rgba(3,24,46,.98);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:8px 10px;z-index:45}
 .bottombar button{border:0;background:none;color:#fff;font-weight:800;cursor:pointer;font-size:13px}.sellbtn{background:linear-gradient(135deg,var(--gold),var(--orange))!important;color:#03182e!important;border-radius:999px;padding:11px 20px!important;font-size:14px!important}
-.footlinks{position:fixed;left:0;right:0;bottom:112px;text-align:center;font-size:11px;z-index:44;background:rgba(3,24,46,.85);padding:5px}.footlinks a{color:var(--gold);margin:0 5px;cursor:pointer}
+.footlinks{text-align:center;font-size:11px;padding:14px 10px 4px}.footlinks a{color:var(--gold);margin:0 5px;cursor:pointer}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 select,input,textarea{width:100%;background:#03182e;color:#fff;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:13px}textarea{min-height:70px}input[readonly]{opacity:.75;border-color:var(--gold)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:10px 14px}
@@ -54,8 +52,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <div class="brand" onclick="logoTap()"><div class="logo"><img src="logo.png"></div><div><h1>Afri<span>Bid</span></h1><p class="sub">Buy • Rent • Bid • Services</p></div></div>
 <div class="authWrap"><button class="btn dark" id="authBtn" onclick="authClick()">Login</button></div>
 </header>
-<div class="countryrow"><span id="countryLabel">🌍 Country</span><button onclick="openCountryGrid()">Change Country</button></div>
-<div class="chiprow" id="townChips"></div>
+<div class="countryrow"><button id="countryBtn" onclick="openCountryGrid()">🌍 Country ▾</button><button id="townBtn" onclick="openTownGrid()">🏙️ All Towns ▾</button></div>
 <div class="cats" id="catTiles"></div>
 <div class="filterbar"><button class="btn dark" onclick="filterPanel.classList.toggle('open')">⚙️ Filter / Search</button></div>
 <div id="filterPanel">
@@ -75,10 +72,12 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 </section>
 <div class="tabs" id="tabs"></div>
 <main class="grid" id="grid"><p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">Loading listings...</p></main>
-<div class="footlinks"><a onclick="showInfo('terms')">Terms</a><a onclick="showInfo('privacy')">Privacy</a><a onclick="showInfo('safety')">Safety</a><a onclick="showInfo('help')">Help</a><a onclick="openSupport()">Support</a><a onclick="deleteAccount()">Delete Account</a></div>
+<div class="footlinks"><a onclick="showInfo('terms')">Terms</a><a onclick="showInfo('privacy')">Privacy</a><a onclick="showInfo('safety')">Safety</a><a onclick="showInfo('help')">Help</a><a onclick="openSupport()">Support</a><a onclick="deleteAccount()">Delete Account</a><br><br>AfriBid © 2026 • Africa's Marketplace • 18+ only</div>
 <div class="bottombar"><button onclick="goHome()">🏠<br>Home</button><button class="sellbtn" onclick="openSell()">+ Sell / Bid</button><button id="bottomRightBtn" onclick="bottomRight()">📲<br>Install</button></div>
 <footer><button class="btn green" id="installBtn" onclick="installApp()">📲 Install AfriBid App</button></footer>
 <div class="modal" id="countryModal"><div class="sheet"><div class="head"><h2>🌍 Change Country</h2><button class="x" onclick="closeM('countryModal')">✕</button></div><div class="countryGrid" id="countryGrid"></div></div></div>
+<div class="modal" id="townModal"><div class="sheet"><div class="head"><h2 id="townTitle">🏙️ Choose Town</h2><button class="x" onclick="closeM('townModal')">✕</button></div><div class="countryGrid" id="townGrid"></div></div></div>
+<div class="modal" id="catModal"><div class="sheet"><div class="head"><h2>📦 All Categories</h2><button class="x" onclick="closeM('catModal')">✕</button></div><div class="countryGrid" id="catGrid"></div></div></div>
 <div class="modal" id="successModal"><div class="sheet"><div class="head"><h2 id="successTitle">✅ Listing Published</h2><button class="x" onclick="closeM('successModal')">✕</button></div><p class="small" id="successBody" style="font-size:14px"></p><button class="btn green" id="shareListingBtn" onclick="shareMyListing()" style="padding:14px">📤 Share My Listing</button><button class="btn dark" onclick="closeM('successModal');shareApp()">📤 Share AfriBid</button><button class="btn" onclick="closeM('successModal');meGo('My Listings')">View My Listings</button><button class="btn dark" onclick="closeM('successModal')">Done</button></div></div>
 <div class="modal" id="gateModal"><div class="sheet">
 <div style="text-align:center"><img src="logo.png" style="width:90px;border-radius:16px"><h2 style="color:var(--gold);margin-top:8px">Welcome to AfriBid</h2></div>
@@ -159,7 +158,7 @@ const BIG=["Vehicles","Property Rent","Property Sale","Short Stay","Services","F
 const BANNED=["gun","firearm","pistol","rifle","weapon","cocaine","heroin","meth","cannabis for sale","fake passport","fake id","stolen phone","counterfeit","alcohol for sale","whisky","vodka","cigarettes","tobacco","prescription medicine","double your money","forex signal","betting tips","exam answers"];
 let store=JSON.parse(localStorage.getItem("afribid5")||"null");
 if(!store){store={ads:0,unlockDay:"",unlocks:0,offersDay:"",offersToday:0,seller:{name:"",phone:""},favs:[],myUnlocks:[],contacts:{},blocked:[],homeCountry:"",homeChanged:0,lang:"en",termsAccepted:""};save()}
-let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false,pendingSell=false,deferredInstall=null,showAllCats=false,lastListing=null;
+let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false,pendingSell=false,deferredInstall=null,lastListing=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;syncHomeUI()});
 window.addEventListener("appinstalled",()=>{deferredInstall=null;syncHomeUI();alert("AfriBid installed. Open it from home screen.")});
 function isInstalled(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
@@ -174,19 +173,24 @@ function shareApp(){shareText("Buy, Rent, Bid & Services across Africa on AfriBi
 function shareMyListing(){if(!lastListing)return shareApp();shareText(lastListing.title+", "+lastListing.cur+" "+Number(lastListing.price).toLocaleString()+", "+lastListing.city+", "+lastListing.country+" on AfriBid. Buy, Rent, Bid & Services across Africa")}
 function installOrShare(){if(isInstalled())shareApp();else installApp()}
 function bottomRight(){if(isInstalled())meGo('Favourites');else installApp()}
-function goHome(){view="All";scope.value="mine";fCountry.value=store.homeCountry;fCity.value="ALL";fCat.value="ALL";q.value="";countryChanged();syncHomeUI();window.scrollTo(0,0)}
+function goHome(){view="All";scope.value="mine";fCountry.value=store.homeCountry;fCat.value="ALL";q.value="";countryChanged();syncHomeUI();window.scrollTo(0,0)}
 function setView(v){view=v;initTabs();render();syncHomeUI()}
 function openCountryGrid(){countryGrid.innerHTML=`<button class="btn dark" onclick="pickCountry('ALL')">🌍 All Africa (54)</button>`+C.map(x=>`<button class="btn dark" onclick="pickCountry('${x[0].replace(/'/g,"\\'")}')">${x[1]} ${x[0]}</button>`).join("");countryModal.classList.add("open")}
 function pickCountry(v){closeM('countryModal');fCountry.value=v;scope.value=(v=="ALL"||v!=store.homeCountry)?"all":"mine";countryChanged();syncHomeUI()}
-function pickTown(v){fCity.value=v;if(scope.value=="mine"&&fCountry.value==store.homeCountry)scope.value="all";render();syncHomeUI()}
-function pickCat(v){fCat.value=v;render();syncHomeUI()}
-function syncHomeUI(){if(!document.getElementById("countryLabel"))return;
+function openTownGrid(){let fc=scope.value=="mine"?store.homeCountry:fCountry.value;let tc=fc=="ALL"?store.homeCountry:fc;
+if(fCountry.value!=tc){fCountry.value=tc;countryChanged()}
+townTitle.textContent="🏙️ Towns in "+tc;
+townGrid.innerHTML=`<button class="btn dark" onclick="pickTown('ALL')">🏙️ All Towns</button>`+cities(tc).map(c=>`<button class="btn dark" onclick="pickTown('${c.replace(/'/g,"\\'")}')">${esc(c)}</button>`).join("");
+townModal.classList.add("open")}
+function pickTown(v){closeM('townModal');fCity.value=v;scope.value="all";render();syncHomeUI()}
+function openCatGrid(){catGrid.innerHTML=`<button class="btn dark" onclick="pickCat('ALL')">📦 All Categories</button>`+CATS.map(c=>`<button class="btn dark" onclick="pickCat('${c}')">${ICON[c]} ${c}</button>`).join("");catModal.classList.add("open")}
+function pickCat(v){closeM('catModal');fCat.value=v;render();syncHomeUI()}
+function syncHomeUI(){if(!document.getElementById("countryBtn"))return;
 let fc=scope.value=="mine"?store.homeCountry:fCountry.value;
-countryLabel.textContent=fc=="ALL"?"🌍 All Africa":(DATA[fc]?.flag||"🌍")+" "+fc;
-let townCountry=fc=="ALL"?store.homeCountry:fc;
-townChips.innerHTML=[["ALL","🏙️ All Towns"],...cities(townCountry).map(c=>[c,c])].map(x=>`<button class="chip ${fCity.value==x[0]?'on':''}" onclick="pickTown('${String(x[0]).replace(/'/g,"\\'")}')">${esc(x[1])}</button>`).join("");
-let shown=showAllCats?CATS:CATS.slice(0,7);
-catTiles.innerHTML=`<button class="catTile ${fCat.value=='ALL'?'on':''}" onclick="pickCat('ALL')"><span class="ic">📦</span>All</button>`+shown.map(c=>`<button class="catTile ${fCat.value==c?'on':''}" onclick="pickCat('${c}')"><span class="ic">${ICON[c]}</span>${c}</button>`).join("")+(showAllCats?"":`<button class="catTile" onclick="showAllCats=true;syncHomeUI()"><span class="ic">➕</span>More</button>`);
+countryBtn.textContent=(fc=="ALL"?"🌍 All Africa":(DATA[fc]?.flag||"🌍")+" "+fc)+" ▾";
+townBtn.textContent="🏙️ "+(fCity.value=="ALL"||scope.value=="mine"?"All Towns":fCity.value)+" ▾";
+let shown=CATS.slice(0,7),hiddenSelected=fCat.value!="ALL"&&!shown.includes(fCat.value);
+catTiles.innerHTML=`<button class="catTile ${fCat.value=='ALL'||hiddenSelected?'on':''}" onclick="openCatGrid()"><span class="ic">${hiddenSelected?ICON[fCat.value]:"📦"}</span>${hiddenSelected?fCat.value:"All"} ▾</button>`+shown.map(c=>`<button class="catTile ${fCat.value==c?'on':''}" onclick="pickCat('${c}')"><span class="ic">${ICON[c]}</span>${c}</button>`).join("");
 listHead.textContent=view=="Favourites"?"❤️ Favourites":view=="My Listings"?"📦 My Listings":view=="My Unlocks"?"🔓 My Unlocks":"Listings in "+(fc=="ALL"?"Africa":fc)+(fCity.value!="ALL"&&scope.value!="mine"?" • "+fCity.value:"");
 bottomRightBtn.innerHTML=isInstalled()?"❤️<br>Favourites":"📲<br>Install";
 meInstallBtn.textContent=isInstalled()?"📤 Share AfriBid":"📲 Install AfriBid App"}
@@ -263,7 +267,7 @@ langSel.value=store.lang||"en";setLang(langSel.value);countryChanged();sellCount
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(store.termsAccepted!==TERMS_VERSION)gateModal.classList.add("open")}
 function initTabs(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.textContent==view))}
-function countryChanged(){let v=fCountry.value;fCity.innerHTML="";fCity.add(new Option("🏙️ All Cities / Towns","ALL"));if(v!="ALL")cities(v).forEach(c=>fCity.add(new Option(c,c)));render();if(document.getElementById("countryLabel"))syncHomeUI()}
+function countryChanged(){let v=fCountry.value;fCity.innerHTML="";fCity.add(new Option("🏙️ All Cities / Towns","ALL"));if(v!="ALL")cities(v).forEach(c=>fCity.add(new Option(c,c)));render();if(document.getElementById("countryBtn"))syncHomeUI()}
 function sellCountryChanged(){let v=sCountry.value;sCity.innerHTML="";cities(v).forEach(c=>sCity.add(new Option(c,c)));sCity.add(new Option("➕ Other town (admin approval)","__OTHER"));curLabel.textContent=DATA[v].cur;cityOther();updateAds()}
 function cityOther(){otherTownRow.style.display=sCity.value=="__OTHER"?"block":"none"}
 function catChanged(){let c=sCat.value;propFields.style.display=["Property Rent","Property Sale","Short Stay"].includes(c)?"block":"none";crossRow.style.display=BIG.includes(c)?"flex":"none";if(c=="Property Rent")sPeriod.value="/month";if(c=="Short Stay")sPeriod.value="/night";if(c=="Services")sPeriod.value=" from"}
