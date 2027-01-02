@@ -1,5 +1,5 @@
-const CACHE = "afribid-v1";
-const FILES = ["./", "./index.html", "./logo.png", "./manifest.json"];
+const CACHE = "afribid-v2";
+const FILES = ["./", "./index.html", "./logo.png", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
