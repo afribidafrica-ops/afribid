@@ -114,7 +114,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <div class="head"><h2>Contact Support</h2><button class="x" onclick="closeM('supportModal')">✕</button></div>
 <select id="supCat"><option>Listing problem</option><option>Scam report</option><option>Account</option><option>Other</option></select>
 <textarea id="supMsg" placeholder="Describe problem. Reply target within 48 hours."></textarea>
-<button class="btn green" onclick="sendSupport()">Send Support Ticket</button>
+<button class="btn green" id="supBtn" onclick="sendSupport()">Send Support Ticket</button>
 </div></div>
 <div class="modal" id="adminModal"><div class="sheet">
 <div class="head"><h2>Admin Dashboard (English)</h2><button class="x" onclick="closeM('adminModal')">✕</button></div>
@@ -164,7 +164,7 @@ const BANNED=["gun","firearm","pistol","rifle","weapon","cocaine","heroin","meth
 let store=JSON.parse(localStorage.getItem("afribid5")||"null");
 if(!store){store={ads:0,unlockDay:"",unlocks:0,offersDay:"",offersToday:0,seller:{name:"",phone:""},favs:[],myUnlocks:[],contacts:{},blocked:[],homeCountry:"",homeChanged:0,lang:"en",termsAccepted:"",customTowns:[]};save()}
 if(!store.customTowns)store.customTowns=[];
-let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false,pendingSell=false,deferredInstall=null,lastListing=null;
+let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false,pendingSell=false,deferredInstall=null,lastListing=null,warnedListings={},bannedUsers={};
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;syncHomeUI()});
 window.addEventListener("appinstalled",()=>{deferredInstall=null;syncHomeUI();alert("AfriBid installed. Open it from home screen.")});
 function isInstalled(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
@@ -298,7 +298,7 @@ function typeChanged(){auctionRow.style.display=sType.value=="Auction"?"grid":"n
 function timeLeft(ts){let d=ts-Date.now();if(d<=0)return"Ended";let h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);return h>=24?Math.floor(h/24)+"d "+(h%24)+"h":h+"h "+m+"m"}
 function canAct(i){return i.country==store.homeCountry||(i.crossBorder&&BIG.includes(i.cat))||isAdmin()}
 function render(){if(!document.getElementById("q"))return;let qq=q.value.toLowerCase(),fc=scope.value=="mine"?store.homeCountry:fCountry.value,city=fCity.value,cat=fCat.value,sort=fSort.value,now=Date.now();
-let list=listings.filter(i=>(i.status=="live"||(isAdmin()&&(i.status=="hidden"||i.status=="pending")))&&i.expires>now&&!store.blocked.includes(i.ownerUid));
+let list=listings.filter(i=>(i.status=="live"||(isAdmin()&&(i.status=="hidden"||i.status=="pending"||i.status=="rejected")))&&i.expires>now&&!store.blocked.includes(i.ownerUid));
 if(view=="Featured")list=list.filter(i=>i.boost>now);
 if(view=="Ending Soon")list=list.filter(i=>i.type=="Auction"&&i.auctionEnd>now);
 if(view=="My Listings")list=listings.filter(i=>user&&i.ownerUid==user.uid&&i.status!="deleted");
@@ -306,10 +306,20 @@ if(view=="Favourites")list=list.filter(i=>store.favs.includes(i.id));
 if(view=="My Unlocks")list=listings.filter(i=>store.myUnlocks.some(k=>k.startsWith(i.id+":")));
 list=list.filter(i=>(fc=="ALL"||i.country==fc)&&(city=="ALL"||scope.value=="mine"||i.city.toLowerCase()==city.toLowerCase())&&(cat=="ALL"||i.cat==cat)&&(fType.value=="ALL"||i.type==fType.value)&&(!fMax.value||usd(i)<=parseFloat(fMax.value))&&(!fPhotos.value||(i.photos&&i.photos.length))&&(!qq||(i.title+" "+i.desc+" "+i.city+" "+(i.area||"")+" "+i.cat+" "+i.seller).toLowerCase().includes(qq)));
 list.sort((a,b)=>sort=="low"?usd(a)-usd(b):sort=="high"?usd(b)-usd(a):sort=="end"?(a.auctionEnd||9e15)-(b.auctionEnd||9e15):b.created-a.created);
-grid.innerHTML=list.length?list.map(i=>`<div class="card" onclick="openItem(${i.id})"><div class="imgwrap">${i.photos&&i.photos[0]?`<img src="${i.photos[0]}">`:`<div class="noimg">${ICON[i.cat]||"📦"}</div>`}<span class="badge">${DATA[i.country]?.flag||"🌍"} ${esc(i.country)}</span>${i.boost>now?'<span class="feat">⭐ Featured</span>':""}${i.type=="Auction"&&i.status=="live"?`<span class="timer">⏱ ${timeLeft(i.auctionEnd)}</span>`:""}</div><div class="body"><div class="cat">${esc(i.cat)} • ${esc(i.type)} ${i.status!="live"?"• "+esc(i.status.toUpperCase()):""}</div><div class="title">${esc(i.title)}</div><div class="loc">📍 ${esc(i.city)}${i.area?", "+esc(i.area):""}</div><div class="price">${i.cur} ${Number(i.price).toLocaleString()}${esc(i.period)}</div><div class="small">≈ $${usd(i).toFixed(0)} USD • ${i.type=="Auction"?(i.bids||0)+" bids":(i.offers||[]).length+" offers"} • ${i.status=="pending"?"Waiting approval":timeLeft(i.expires)+" left"}</div></div></div>`).join("")
+grid.innerHTML=list.length?list.map(i=>`<div class="card" onclick="openItem(${i.id})"><div class="imgwrap">${i.photos&&i.photos[0]?`<img src="${i.photos[0]}">`:`<div class="noimg">${ICON[i.cat]||"📦"}</div>`}<span class="badge">${DATA[i.country]?.flag||"🌍"} ${esc(i.country)}</span>${i.boost>now?'<span class="feat">⭐ Featured</span>':""}${i.type=="Auction"&&i.status=="live"?`<span class="timer">⏱ ${timeLeft(i.auctionEnd)}</span>`:""}</div><div class="body"><div class="cat">${esc(i.cat)} • ${esc(i.type)} ${i.status!="live"?"• "+esc(i.status.toUpperCase()):""}</div><div class="title">${esc(i.title)}</div><div class="loc">📍 ${esc(i.city)}${i.area?", "+esc(i.area):""}</div><div class="price">${i.cur} ${Number(i.price).toLocaleString()}${esc(i.period)}</div><div class="small">≈ $${usd(i).toFixed(0)} USD • ${i.type=="Auction"?(i.bids||0)+" bids":(i.offers||[]).length+" offers"} • ${i.status=="pending"?"Waiting approval":i.status=="rejected"?"Rejected by admin":timeLeft(i.expires)+" left"}</div></div></div>`).join("")
 :`<p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">No listings in ${fc=="ALL"?"Africa":esc(fc)}${city!="ALL"&&scope.value!="mine"?" • "+esc(city):""} yet. Be the first to list, it is free.</p>`}
 function isUnlocked(id,k){return store.myUnlocks.includes(id+":"+k)}
 function offerLine(i,o,idx){let exp=o.at+48*36e5<Date.now();return `<div class="adminItem">${esc(o.name)}: <b>${i.cur} ${Number(o.amount).toLocaleString()}</b> ${esc(o.message||"")} • ${exp?"Expired":esc(o.status||"pending")}<br>${o.phone?`<a style="color:#6ee7b7" href="https://wa.me/${o.phone.replace(/[^0-9]/g,"")}" target="_blank">WhatsApp buyer</a>`:""} <button class="btn green" onclick="offerStatus(${i.id},${idx},'accepted')">Accept</button> <button class="btn dark" onclick="offerStatus(${i.id},${idx},'rejected')">Reject</button></div>`}
+function adminButtons(i){
+let st=i.status;
+let main=st=="pending"?`<button class="btn green" id="admApprove" onclick="adminMark(${i.id},'live',this)">✅ Approve Listing</button><button class="btn red" onclick="adminMark(${i.id},'rejected',this)">❌ Reject Listing</button>`
+:st=="live"?`<button class="btn green" disabled>✅ Approved / Live</button><button class="btn dark" onclick="adminMark(${i.id},'hidden',this)">🚫 Hide</button>`
+:st=="hidden"?`<button class="btn dark" disabled>🚫 Hidden</button><button class="btn green" onclick="adminMark(${i.id},'live',this)">✅ Restore to Live</button>`
+:st=="rejected"?`<button class="btn red" disabled>❌ Rejected</button><button class="btn green" onclick="adminMark(${i.id},'live',this)">✅ Approve Listing</button>`
+:`<button class="btn dark" disabled>Status: ${esc(st)}</button>`;
+return `<div class="tier">Admin: Reports ${i.reports||0} • Status <b>${esc(st.toUpperCase())}</b> • Owner ${esc(i.ownerUid||"")}</div>
+<div class="flex">${main}<button class="btn red" onclick="adminDelete(${i.id},this)">Delete Listing</button></div>
+<div class="flex"><button class="btn dark" id="warnBtn" ${warnedListings[i.id]?"disabled":""} onclick="warnSeller('${i.ownerUid||""}',${i.id},this)">${warnedListings[i.id]?"⚠️ Warned":"Warn Seller"}</button><button class="btn dark" ${bannedUsers[i.ownerUid]?"disabled":""} onclick="banUser('${i.ownerUid||""}',30,this)">${bannedUsers[i.ownerUid]?"🚫 Banned":"Ban Seller 30 Days"}</button><button class="btn red" ${bannedUsers[i.ownerUid]?"disabled":""} onclick="banUser('${i.ownerUid||""}',0,this)">${bannedUsers[i.ownerUid]?"🚫 Banned":"Permanent Ban"}</button></div>`}
 async function openItem(id){let i=listings.find(x=>x.id==id);if(!i)return;let mine=user&&i.ownerUid==user.uid,rent=["Property Rent","Short Stay"].includes(i.cat),c=store.contacts[id]||{};
 let address=c.address||i.address||"",phone=c.phone||i.phone||"",ended=i.type=="Auction"&&i.status=="live"&&Date.now()>i.auctionEnd;
 if((mine||isAdmin())&&i.docId&&!address){try{let d=await db.collection("listings").doc(i.docId).collection("private").doc("contact").get();if(d.exists){address=d.data().address||"";phone=d.data().phone||"";store.contacts[id]=d.data();save()}}catch(e){}}
@@ -333,9 +343,7 @@ ${favHtml}
 ${mine?`<div class="tier"><b>My listing offers/bids</b></div>${(i.offers||[]).length?i.offers.map((o,idx)=>offerLine(i,o,idx)).join(""):'<p class="small">No offers yet</p>'}
 <div class="flex"><button class="btn" onclick="boost(${i.id})">⭐ Boost 24h (1 Ad)</button><button class="btn green" onclick="renew(${i.id})">Renew (1 Ad)</button></div>
 <div class="flex"><button class="btn dark" onclick="editListing(${i.id})">Edit</button><button class="btn dark" onclick="markStatus(${i.id},'sold')">Mark Sold/Taken</button><button class="btn dark" onclick="markStatus(${i.id},'live')">Available</button><button class="btn red" onclick="deleteListing(${i.id})">Delete</button></div>`:""}
-${isAdmin()?`<div class="tier">Admin: Reports ${i.reports||0} • Status ${esc(i.status)} • Owner ${esc(i.ownerUid||"")}</div>
-<div class="flex"><button class="btn green" onclick="markStatus(${i.id},'live')">Restore/Approve</button><button class="btn dark" onclick="markStatus(${i.id},'hidden')">Hide</button><button class="btn red" onclick="adminDelete(${i.id})">Delete Listing</button></div>
-<div class="flex"><button class="btn dark" onclick="warnSeller('${i.ownerUid||""}',${i.id})">Warn Seller</button><button class="btn dark" onclick="banUser('${i.ownerUid||""}',30)">Ban Seller 30 Days</button><button class="btn red" onclick="banUser('${i.ownerUid||""}',0)">Permanent Ban</button></div>`:""}`;
+${isAdmin()?adminButtons(i):""}`;
 itemModal.classList.add("open")}
 async function offerStatus(id,idx,status){let i=listings.find(x=>x.id==id),offers=[...(i.offers||[])];offers[idx]={...offers[idx],status};await updateListing(i,{offers});openItem(id)}
 async function makeOffer(id){if(!requireLogin())return;updateBar();let i=listings.find(x=>x.id==id),v=parseFloat(offerVal.value);
@@ -376,39 +384,91 @@ function renew(id){playAd("Renewing listing...",async()=>{let i=listings.find(x=
 async function markStatus(id,s){let i=listings.find(x=>x.id==id),f={status:s};
 if(s=="live"&&i.status=="pending"){f.approvedAt=Date.now();f.expires=Date.now()+(i.durationDays||7)*864e5;if(i.type=="Auction")f.auctionEnd=Date.now()+(i.auctionDays||3)*864e5}
 await updateListing(i,f);render();openItem(id)}
+async function adminMark(id,s,btn){let i=listings.find(x=>x.id==id);if(!i||i.status==s)return;
+if(btn){btn.disabled=true;btn.textContent="Working..."}
+let f={status:s,adminActionAt:Date.now(),adminEmail:user.email};
+if(s=="live"&&(i.status=="pending"||i.status=="rejected")){f.approvedAt=Date.now();f.expires=Date.now()+(i.durationDays||7)*864e5;if(i.type=="Auction")f.auctionEnd=Date.now()+(i.auctionDays||3)*864e5}
+try{await updateListing(i,f);
+await db.collection("adminActions").add({action:"listing_"+s,listingId:id,title:i.title,admin:user.email,at:Date.now()});
+render();closeM("itemModal");
+alert(s=="live"?"✅ Listing approved and live":s=="rejected"?"❌ Listing rejected":"🚫 Listing hidden");
+openAdmin()}catch(e){alert("Admin action failed: "+e.message);openItem(id)}}
 async function deleteListing(id){if(confirm("Delete your listing?")){let i=listings.find(x=>x.id==id);await updateListing(i,{status:"deleted"});closeM("itemModal");render()}}
 async function editListing(id){let i=listings.find(x=>x.id==id);let title=prompt("Title",i.title);if(!title)return;let price=parseFloat(prompt("Price",i.price));let desc=prompt("Description",i.desc);
 let leak=leakCheck(title+" "+(desc||""));if(leak)return alert(leak);
 await updateListing(i,{title,price:price||i.price,desc:desc||i.desc,editedAt:Date.now()});render();openItem(id)}
-async function adminDelete(id){let i=listings.find(x=>x.id==id);if(confirm("Admin delete permanently?")){await db.collection("adminActions").add({action:"delete",listingId:id,title:i.title,admin:user.email,at:Date.now()});await db.collection("listings").doc(i.docId).delete();closeM("itemModal")}}
-async function warnSeller(uid,listingId){let msg=prompt("Warning message to seller");if(!msg)return;await db.collection("warnings").add({uid,listingId,message:msg,admin:user.email,at:Date.now()});alert("Warning saved")}
-async function banUser(uid,days){if(!uid)return alert("No owner UID");if(!confirm(days?"Ban seller 30 days?":"Permanent ban seller?"))return;
-await db.collection("bans").doc(uid).set({uid,until:days?Date.now()+days*864e5:0,permanent:!days,admin:user.email,at:Date.now()});
-await db.collection("adminActions").add({action:days?"ban30":"banPermanent",uid,admin:user.email,at:Date.now()});alert("Seller banned")}
+async function adminDelete(id,btn){let i=listings.find(x=>x.id==id);if(!confirm("Admin delete permanently?"))return;
+if(btn){btn.disabled=true;btn.textContent="Deleting..."}
+try{await db.collection("adminActions").add({action:"delete",listingId:id,title:i.title,admin:user.email,at:Date.now()});await db.collection("listings").doc(i.docId).delete();closeM("itemModal");alert("✅ Listing deleted");openAdmin()}catch(e){alert("Delete failed: "+e.message)}}
+async function warnSeller(uid,listingId,btn){let msg=prompt("Warning message to seller");if(!msg)return;
+if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{await db.collection("warnings").add({uid,listingId,message:msg,admin:user.email,at:Date.now()});warnedListings[listingId]=true;if(btn)btn.textContent="⚠️ Warned";alert("✅ Warning saved")}catch(e){alert("Warn failed: "+e.message);if(btn){btn.disabled=false;btn.textContent="Warn Seller"}}}
+async function banUser(uid,days,btn){if(!uid)return alert("No owner UID");if(bannedUsers[uid])return alert("Seller already banned");if(!confirm(days?"Ban seller 30 days?":"Permanent ban seller?"))return;
+if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{await db.collection("bans").doc(uid).set({uid,until:days?Date.now()+days*864e5:0,permanent:!days,admin:user.email,at:Date.now()});
+await db.collection("adminActions").add({action:days?"ban30":"banPermanent",uid,admin:user.email,at:Date.now()});
+bannedUsers[uid]=true;alert(days?"🚫 Seller banned 30 days":"🚫 Seller permanently banned");openItem(listings.find(x=>x.ownerUid==uid)?.id)}catch(e){alert("Ban failed: "+e.message);if(btn)btn.disabled=false}}
 async function openAdmin(){if(!isAdmin())return alert("Not admin");adminModal.classList.add("open");adminStats.textContent="Loading...";adminList.innerHTML="";
-let now=Date.now(),today=new Date().setHours(0,0,0,0),live=listings.filter(i=>i.status=="live"&&i.expires>now),pending=listings.filter(i=>i.status=="pending"),hidden=listings.filter(i=>i.status=="hidden"),newToday=listings.filter(i=>i.created>=today);
+let now=Date.now(),today=new Date().setHours(0,0,0,0),live=listings.filter(i=>i.status=="live"&&i.expires>now),pending=listings.filter(i=>i.status=="pending"),hidden=listings.filter(i=>i.status=="hidden"),rejected=listings.filter(i=>i.status=="rejected"),newToday=listings.filter(i=>i.created>=today);
 let byCountry={};live.forEach(i=>byCountry[i.country]=(byCountry[i.country]||0)+1);
 let usersCount="?",unlocksCount="?",unlocksToday="?";
 try{usersCount=(await db.collection("users").get()).size}catch(e){}
 try{let u=await db.collection("unlocks").get();unlocksCount=u.size;unlocksToday=u.docs.filter(d=>(d.data().createdAt||0)>=today).length}catch(e){}
-adminStats.innerHTML=`Live: ${live.length} • Pending: ${pending.length} • Hidden/reported: ${hidden.length} • Total: ${listings.length}<br>New today: ${newToday.length} • Users: ${usersCount} • Unlocks: ${unlocksCount} • Unlocks today: ${unlocksToday}<br>By country: ${Object.entries(byCountry).map(x=>esc(x[0])+": "+x[1]).join(", ")||"none"}`;
-let html="<h3>Pending High-Risk Listings</h3>"+(pending.length?pending.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.cur)} ${Number(i.price).toLocaleString()}<br>${esc(i.country)}, ${esc(i.city)} • ${esc(i.cat)} • ${esc(i.ownerEmail||"")}<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review / Approve</button></div>`).join(""):'<p class="small">No pending listings</p>');
-html+="<h3 style='margin-top:12px'>Reports / Hidden</h3>"+(hidden.length?hidden.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • Reports ${i.reports||0}<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review</button></div>`).join(""):'<p class="small">No hidden listings</p>');
+try{let b=await db.collection("bans").get();bannedUsers={};b.docs.forEach(d=>{let x=d.data();if(x.permanent||x.until>now)bannedUsers[d.id]=true})}catch(e){}
+adminStats.innerHTML=`Live: ${live.length} • Pending: ${pending.length} • Hidden/reported: ${hidden.length} • Rejected: ${rejected.length} • Total: ${listings.length}<br>New today: ${newToday.length} • Users: ${usersCount} • Unlocks: ${unlocksCount} • Unlocks today: ${unlocksToday}<br>By country: ${Object.entries(byCountry).map(x=>esc(x[0])+": "+x[1]).join(", ")||"none"}`;
+let html="<h3>Pending High-Risk Listings</h3>"+(pending.length?pending.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.cur)} ${Number(i.price).toLocaleString()}<br>${esc(i.country)}, ${esc(i.city)} • ${esc(i.cat)} • ${esc(i.ownerEmail||"")} • ⏳ PENDING<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review / Approve / Reject</button></div>`).join(""):'<p class="small">✅ No pending listings</p>');
+html+="<h3 style='margin-top:12px'>Reports / Hidden</h3>"+(hidden.length?hidden.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • Reports ${i.reports||0} • 🚫 HIDDEN<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review / Restore</button></div>`).join(""):'<p class="small">✅ No hidden listings</p>');
+html+="<h3 style='margin-top:12px'>Rejected Listings</h3>"+(rejected.length?rejected.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • ❌ REJECTED<br><button class="btn dark" onclick="closeM('adminModal');openItem(${i.id})">Review</button></div>`).join(""):'<p class="small">No rejected listings</p>');
 try{let r=await db.collection("reports").orderBy("at","desc").limit(30).get();let reps=r.docs.map(d=>d.data()).sort((a,b)=>(b.severe?1:0)-(a.severe?1:0));
 html+="<h3 style='margin-top:12px'>Latest Reports, Severe First</h3>"+(reps.length?reps.map(x=>`<div class="adminItem"><b>${esc(x.title||"")}</b> Reason ${esc(x.reason)} ${x.severe?"SEVERE":""}<br>${esc(x.country||"")} • ${esc(x.email||"")}</div>`).join(""):'<p class="small">No reports</p>')}catch(e){}
 try{let t=await db.collection("townRequests").where("status","==","pending").get();
-html+="<h3 style='margin-top:12px'>Other Towns Waiting Approval</h3>"+(t.empty?'<p class="small">None</p>':t.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.town)}, ${esc(x.country)}<br><button class="btn green" onclick="approveTown('${d.id}')">Approve</button> <button class="btn red" onclick="rejectTown('${d.id}')">Reject</button></div>`}).join(""))}catch(e){}
+html+="<h3 style='margin-top:12px'>Other Towns Waiting Approval</h3>"+(t.empty?'<p class="small">✅ None pending</p>':t.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.town)}, ${esc(x.country)} • ⏳ PENDING<br><button class="btn green" onclick="approveTown('${d.id}',this)">✅ Approve Town</button> <button class="btn red" onclick="rejectTown('${d.id}',this)">❌ Reject Town</button></div>`}).join(""))}catch(e){}
 try{let s=await db.collection("support").orderBy("at","desc").limit(20).get();
-html+="<h3 style='margin-top:12px'>Support Tickets</h3>"+(s.empty?'<p class="small">None</p>':s.docs.map(d=>{let x=d.data();return `<div class="adminItem"><b>${esc(x.category)}</b> ${esc(x.email)} ${esc(x.country||"")}<br>${esc(x.message)}<br><span class="small">Reply: ${esc(x.reply||"none")}</span><br><button class="btn dark" onclick="replySupport('${d.id}')">Reply</button></div>`}).join(""))}catch(e){}
+html+="<h3 style='margin-top:12px'>Support Tickets</h3>"+(s.empty?'<p class="small">None</p>':s.docs.map(d=>{let x=d.data(),done=x.status=="answered",phoneReq=(x.message||"").includes("PHONE CHANGE REQUEST");
+return `<div class="adminItem"><b>${esc(x.category)}</b> ${esc(x.email)} ${esc(x.country||"")} • ${done?"✅ ANSWERED":"⏳ OPEN"}<br>${esc(x.message)}<br><span class="small">Reply: ${esc(x.reply||"none")}</span><br>
+${phoneReq&&!done?`<button class="btn green" onclick="approvePhoneChange('${d.id}',this)">✅ Approve Phone Change</button> <button class="btn red" onclick="rejectPhoneChange('${d.id}',this)">❌ Reject Phone Change</button> `:""}
+<button class="btn dark" ${done?"disabled":""} onclick="replySupport('${d.id}',this)">${done?"✅ Replied":"Reply"}</button></div>`}).join(""))}catch(e){}
 try{let b=await db.collection("bans").get();
-html+="<h3 style='margin-top:12px'>Banned Users</h3>"+(b.empty?'<p class="small">No bans</p>':b.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.uid)} ${x.permanent?"permanent":"until "+new Date(x.until).toLocaleDateString()}<br><button class="btn green" onclick="unbanUser('${d.id}')">Unban</button></div>`}).join(""))}catch(e){}
+html+="<h3 style='margin-top:12px'>Banned Users</h3>"+(b.empty?'<p class="small">No bans</p>':b.docs.map(d=>{let x=d.data();return `<div class="adminItem">${esc(x.uid)} ${x.permanent?"🚫 permanent":"🚫 until "+new Date(x.until).toLocaleDateString()}<br><button class="btn green" onclick="unbanUser('${d.id}',this)">✅ Unban</button></div>`}).join(""))}catch(e){}
 adminList.innerHTML=html}
-async function approveTown(id){let d=await db.collection("townRequests").doc(id).get(),x=d.data();await db.collection("towns").add({name:x.town,country:x.country,at:Date.now()});await db.collection("townRequests").doc(id).update({status:"approved",admin:user.email,at:Date.now()});openAdmin()}
-async function rejectTown(id){await db.collection("townRequests").doc(id).update({status:"rejected",admin:user.email,at:Date.now()});openAdmin()}
-async function replySupport(id){let reply=prompt("Reply to user");if(!reply)return;await db.collection("support").doc(id).update({reply,status:"answered",admin:user.email});openAdmin()}
-async function unbanUser(id){await db.collection("bans").doc(id).delete();openAdmin()}
-function openSupport(){if(!requireLogin())return;supportModal.classList.add("open")}
-async function sendSupport(){await db.collection("support").add({category:supCat.value,message:supMsg.value,uid:user.uid,email:user.email,country:store.homeCountry,lang:store.lang,at:Date.now(),status:"open"});closeM("supportModal");alert("Support ticket sent. Reply target within 48 hours.")}
+async function approveTown(id,btn){if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{let d=await db.collection("townRequests").doc(id).get(),x=d.data();await db.collection("towns").add({name:x.town,country:x.country,at:Date.now()});await db.collection("townRequests").doc(id).update({status:"approved",admin:user.email,at:Date.now()});alert("✅ Town approved: "+x.town+", "+x.country);openAdmin()}catch(e){alert("Approve town failed: "+e.message);openAdmin()}}
+async function rejectTown(id,btn){if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{await db.collection("townRequests").doc(id).update({status:"rejected",admin:user.email,at:Date.now()});alert("❌ Town rejected");openAdmin()}catch(e){alert("Reject town failed: "+e.message);openAdmin()}}
+async function replySupport(id,btn){let reply=prompt("Reply to user");if(!reply)return;
+if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{await db.collection("support").doc(id).update({reply,status:"answered",admin:user.email,answeredAt:Date.now()});alert("✅ Reply sent, ticket answered");openAdmin()}catch(e){alert("Reply failed: "+e.message);openAdmin()}}
+async function approvePhoneChange(id,btn){
+if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{
+let d=await db.collection("support").doc(id).get(),x=d.data();
+if(x.status=="answered")return alert("Ticket already answered"),openAdmin();
+let phones=(x.message||"").match(/\+[0-9]{7,15}/g)||[];
+let oldPhone=phones[0]||"",newPhone=phones[phones.length-1]||"";
+if(!newPhone||newPhone==oldPhone)throw new Error("New phone not found in ticket. Ask user to send correct +countrycode number.");
+if(!confirm("Approve phone change?\nUser: "+x.email+"\nOld: "+oldPhone+"\nNew: "+newPhone))return openAdmin();
+let newHash=await phoneHash(newPhone),reg=await db.collection("phones").doc(newHash).get();
+if(reg.exists&&reg.data().uid!==x.uid)throw new Error("New phone already locked to another AfriBid account. Cannot approve.");
+await db.collection("users").doc(x.uid).set({sellerPhone:newPhone,phoneChangedAt:Date.now(),phoneChangedBy:user.email},{merge:true});
+await db.collection("phones").doc(newHash).set({uid:x.uid,email:x.email,at:Date.now()},{merge:true});
+if(oldPhone&&oldPhone!=newPhone){let oldHash=await phoneHash(oldPhone);await db.collection("phones").doc(oldHash).delete().catch(()=>{})}
+let mine=listings.filter(i=>i.ownerUid==x.uid&&i.docId);
+for(let i of mine){try{await db.collection("listings").doc(i.docId).collection("private").doc("contact").update({phone:newPhone})}catch(e){}}
+await db.collection("support").doc(id).update({reply:"Phone change approved. New locked phone: "+newPhone,status:"answered",admin:user.email,answeredAt:Date.now()});
+await db.collection("adminActions").add({action:"phoneChangeApproved",uid:x.uid,email:x.email,oldPhone,newPhone,admin:user.email,at:Date.now()});
+alert("✅ Phone change approved\nNew locked phone: "+newPhone+"\nListings updated: "+mine.length);
+openAdmin()}catch(e){alert("Phone change failed: "+e.message);openAdmin()}}
+async function rejectPhoneChange(id,btn){let reason=prompt("Reason for rejecting phone change");if(!reason)return;
+if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{await db.collection("support").doc(id).update({reply:"Phone change rejected. Reason: "+reason,status:"answered",admin:user.email,answeredAt:Date.now()});
+await db.collection("adminActions").add({action:"phoneChangeRejected",ticketId:id,reason,admin:user.email,at:Date.now()});
+alert("❌ Phone change rejected, ticket answered");openAdmin()}catch(e){alert("Reject failed: "+e.message);openAdmin()}}
+async function unbanUser(id,btn){if(btn){btn.disabled=true;btn.textContent="Working..."}
+try{await db.collection("bans").doc(id).delete();delete bannedUsers[id];alert("✅ User unbanned");openAdmin()}catch(e){alert("Unban failed: "+e.message);openAdmin()}}
+function openSupport(){if(!requireLogin())return;supBtn.disabled=false;supBtn.textContent="Send Support Ticket";supportModal.classList.add("open")}
+async function sendSupport(){if(supBtn.disabled)return;supBtn.disabled=true;supBtn.textContent="Sending...";
+try{await db.collection("support").add({category:supCat.value,message:supMsg.value,uid:user.uid,email:user.email,country:store.homeCountry,lang:store.lang,at:Date.now(),status:"open"});closeM("supportModal");alert("Support ticket sent. Reply target within 48 hours.")}
+catch(e){alert("Support ticket failed, check network and try again: "+e.message);supBtn.disabled=false;supBtn.textContent="Send Support Ticket"}}
 function openSell(){if(!user){pendingSell=true;requireLogin();return}if(banned)return alert("Your account is banned. Contact support.");sellerDone=0;photoData=[];uploadingPhotos=false;sPhotos.value="";photoPrev.innerHTML="";photoStatus.textContent="0 of 5 photos. Long-press first photo, tick others.";postAccept.checked=false;
 sName.value=store.seller.name||user.displayName||"";sPhone.value=store.seller.phone;sPhone.readOnly=!!store.seller.phone;sCountry.value=store.homeCountry;sellCountryChanged();catChanged();typeChanged();updateAds();sellModal.classList.add("open")}
 function compress(file){return new Promise((res,rej)=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1200/img.width),cv=document.createElement("canvas");cv.width=img.width*scale;cv.height=img.height*scale;cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);cv.toBlob(b=>res(b),"image/jpeg",.78)};img.onerror=rej;img.src=URL.createObjectURL(file)})}
