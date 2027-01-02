@@ -2,24 +2,36 @@
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>AfriBid - Buy, Rent, Bid & Services Across Africa</title>
-  <script>document.addEventListener('DOMContentLoaded',()=>{document.getElementById('photos').setAttribute('accept','image/*')})</script>
 <link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#03182e"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AfriBid"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--border:#0e4d3a;--gold:#ffc61a;--orange:#f97316;--green:#22c55e;--emerald:#059669;--red:#ef4444;--muted:#a7c4bc}
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif}
-body{background:linear-gradient(160deg,#03182e,#042f2e 55%,#052e16);color:#f8fafc;min-height:100vh;padding-bottom:64px}
-header{position:sticky;top:0;z-index:40;background:rgba(3,24,46,.97);border-bottom:2px solid var(--emerald);padding:10px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
-.sellWrap{justify-self:start}.authWrap{justify-self:end;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.brand{display:flex;gap:8px;align-items:center;justify-self:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#03182e}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.35) translateY(9%)}
-h1{font-size:21px}h1 span{color:var(--gold)}.sub{font-size:8.5px;letter-spacing:1.1px;color:#4ade80;text-transform:uppercase;font-weight:800;white-space:nowrap}
+body{background:linear-gradient(160deg,#03182e,#042f2e 55%,#052e16);color:#f8fafc;min-height:100vh;padding-bottom:150px}
+header{position:sticky;top:0;z-index:40;background:rgba(3,24,46,.97);border-bottom:2px solid var(--emerald);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.sellWrap{display:none}.authWrap{display:flex;gap:6px}
+.brand{display:flex;gap:8px;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}.logo{width:46px;height:46px;border-radius:12px;overflow:hidden;border:1px solid var(--gold);flex:0 0 auto;background:#03182e}.logo img{width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(2.35) translateY(9%)}
+h1{font-size:24px}h1 span{color:var(--gold)}.sub{font-size:9px;letter-spacing:1px;color:#4ade80;text-transform:uppercase;font-weight:800;white-space:nowrap}
 .btn{background:linear-gradient(135deg,var(--gold),var(--orange));color:#03182e;border:0;padding:10px 12px;border-radius:10px;font-weight:800;cursor:pointer}.btn.green{background:linear-gradient(135deg,#22c55e,#059669);color:#fff}.btn.dark{background:#0b2f4a;color:#fff;border:1px solid var(--border)}.btn.red{background:#dc2626;color:#fff}.btn:disabled{opacity:.5}
-.filters{padding:12px 14px;background:rgba(6,35,61,.8);border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.filters{display:none}.tabs{display:none}footer{display:none}
+.countryrow{display:flex;align-items:center;gap:8px;margin:10px 12px 0;background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:12px;padding:8px 10px;font-weight:800}
+.countryrow button{margin-left:auto;background:var(--gold);border:0;border-radius:999px;padding:7px 12px;font-weight:900;cursor:pointer}
+.chiprow{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none}.chiprow::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--border);background:#06233d;color:#fff;border-radius:999px;padding:7px 13px;font-weight:700;cursor:pointer}.chip.on{background:var(--gold);color:#03182e}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 12px 2px}
+.catTile{background:#06233d;border:1px solid var(--border);border-radius:14px;padding:9px 4px;text-align:center;font-size:11px;font-weight:700;cursor:pointer;color:#fff}.catTile .ic{font-size:22px;display:block}.catTile.on{border-color:var(--gold);background:#3a2d05}
+.filterbar{display:flex;gap:8px;padding:10px 12px 0}.filterbar button{flex:1}
+#filterPanel{display:none;margin:10px 12px 0;background:rgba(6,35,61,.95);border:1px solid var(--border);border-radius:14px;padding:12px;flex-direction:column;gap:8px}#filterPanel.open{display:flex}
+.viewrow{display:flex;gap:7px}.viewrow button{flex:1}
+.listhead{padding:10px 14px 0;font-weight:900;font-size:17px}
+.countryGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.countryGrid button{text-align:left}
+.bottombar{position:fixed;left:0;right:0;bottom:56px;background:rgba(3,24,46,.98);border-top:1px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:8px 10px;z-index:45}
+.bottombar button{border:0;background:none;color:#fff;font-weight:800;cursor:pointer;font-size:13px}.sellbtn{background:linear-gradient(135deg,var(--gold),var(--orange))!important;color:#03182e!important;border-radius:999px;padding:11px 20px!important;font-size:14px!important}
+.footlinks{position:fixed;left:0;right:0;bottom:112px;text-align:center;font-size:11px;z-index:44;background:rgba(3,24,46,.85);padding:5px}.footlinks a{color:var(--gold);margin:0 5px;cursor:pointer}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 select,input,textarea{width:100%;background:#03182e;color:#fff;border:1px solid var(--border);border-radius:9px;padding:10px;font-size:13px}textarea{min-height:70px}input[readonly]{opacity:.75;border-color:var(--gold)}
-.tabs{display:flex;gap:7px;padding:10px 14px 0;overflow:auto}.tab{background:#06233d;border:1px solid var(--border);color:#fff;padding:8px 12px;border-radius:20px;white-space:nowrap;cursor:pointer}.tab.on{background:linear-gradient(135deg,var(--gold),var(--orange));color:#03182e;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:10px 14px}
-.card{background:linear-gradient(180deg,#072a47,#06233d);border:1px solid var(--border);border-radius:13px;overflow:hidden;cursor:pointer}.card img,.noimg{width:100%;height:125px;object-fit:cover;background:#0a3555;display:flex;align-items:center;justify-content:center;font-size:42px}
+.card{background:linear-gradient(180deg,#072a47,#06233d);border:1px solid var(--border);border-radius:13px;overflow:hidden;cursor:pointer}.card img,.noimg{width:100%;height:105px;object-fit:cover;background:#0a3555;display:flex;align-items:center;justify-content:center;font-size:42px}
 .imgwrap{position:relative}.badge{position:absolute;top:7px;left:7px;background:rgba(3,24,46,.9);color:var(--gold);font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px}.timer{position:absolute;bottom:7px;right:7px;background:var(--red);font-size:10px;font-weight:700;padding:2px 6px;border-radius:5px}.feat{position:absolute;top:7px;right:7px;background:var(--gold);color:#000;font-size:10px;font-weight:900;padding:3px 7px;border-radius:6px}
 .body{padding:10px;display:flex;flex-direction:column;gap:4px}.cat{font-size:10px;color:#4ade80;text-transform:uppercase;font-weight:800}.title{font-size:13.5px;font-weight:700}.loc,.small{font-size:11px;color:var(--muted)}.price{font-size:15px;font-weight:900;color:var(--gold)}
 .modal{position:fixed;inset:0;background:rgba(2,12,24,.92);z-index:60;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}
@@ -32,34 +44,42 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 .gallery{display:flex;gap:8px;overflow:auto}.gallery img{width:78%;height:220px;object-fit:cover;border-radius:12px;flex:0 0 auto}
 .ad{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px}.ad.open{display:flex}
 .spin{width:54px;height:54px;border:5px solid #0b2f4a;border-top-color:var(--gold);border-radius:50%;animation:s 1s linear infinite}@keyframes s{to{transform:rotate(360deg)}}
-.banner{position:fixed;bottom:0;left:0;right:0;height:56px;background:#02101f;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);z-index:35}
-.flex{display:flex;gap:8px;flex-wrap:wrap}.flex .btn{flex:1}footer{padding:18px 14px 70px;text-align:center;font-size:11px;color:var(--muted)}footer a{color:var(--gold);cursor:pointer;margin:0 5px}
-.adminItem{background:#03182e;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;margin:7px 0}
+.banner{position:fixed;bottom:0;left:0;right:0;height:56px;background:#02101f;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);z-index:46}
+.flex{display:flex;gap:8px;flex-wrap:wrap}.flex .btn{flex:1}.adminItem{background:#03182e;border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px;margin:7px 0}
 .menuBtn{width:100%;text-align:left;padding:14px;font-size:15px}
 #gateModal{z-index:90;align-items:center}#gateModal .sheet{border-radius:20px;margin:14px}
-@media(max-width:560px){h1{font-size:18px}.sub{font-size:7px;letter-spacing:.7px}.logo{width:40px;height:40px}header .btn{padding:9px 8px;font-size:12px}}
+@media(max-width:560px){h1{font-size:21px}.logo{width:42px;height:42px}header .btn{padding:9px 10px;font-size:12px}}
 </style></head><body>
 <header>
-<div class="sellWrap"><button class="btn" onclick="openSell()">+ Sell / List</button></div>
 <div class="brand" onclick="logoTap()"><div class="logo"><img src="logo.png"></div><div><h1>Afri<span>Bid</span></h1><p class="sub">Buy • Rent • Bid • Services</p></div></div>
 <div class="authWrap"><button class="btn dark" id="authBtn" onclick="authClick()">Login</button></div>
 </header>
+<div class="countryrow"><span id="countryLabel">🌍 Country</span><button onclick="openCountryGrid()">Change Country</button></div>
+<div class="chiprow" id="townChips"></div>
+<div class="cats" id="catTiles"></div>
+<div class="filterbar"><button class="btn dark" onclick="filterPanel.classList.toggle('open')">⚙️ Filter / Search</button></div>
+<div id="filterPanel">
+<div class="viewrow"><button class="btn dark" onclick="setView('All')">All</button><button class="btn dark" onclick="setView('Featured')">⭐ Featured</button><button class="btn dark" onclick="setView('Ending Soon')">⏱ Ending Soon</button></div>
+<div id="filterSlots" style="display:flex;flex-direction:column;gap:8px"></div>
+</div>
+<div class="listhead" id="listHead">Listings</div>
 <section class="filters">
-<div class="row"><select id="scope" onchange="render()"><option value="mine">🏠 My Country</option><option value="all">🌍 All Africa</option></select>
+<div class="row"><select id="scope" onchange="render();syncHomeUI()"><option value="mine">🏠 My Country</option><option value="all">🌍 All Africa</option></select>
 <select id="langSel" onchange="setLang(this.value)"><option value="en">English</option><option value="fr">Français</option><option value="pt">Português</option><option value="ar">العربية</option><option value="sw">Kiswahili</option><option value="ha">Hausa</option></select></div>
 <input id="q" placeholder="🔍 Search Hilux, iPhone, room, plumber..." oninput="render()">
-<div class="row"><select id="fCountry" onchange="countryChanged()"></select><select id="fCity" onchange="render()"></select></div>
-<div class="row"><select id="fCat" onchange="render()"></select><select id="fSort" onchange="render()"><option value="new">Sort: Newest</option><option value="low">Price low-high (USD)</option><option value="high">Price high-low (USD)</option><option value="end">Ending soon</option></select></div>
+<div class="row"><select id="fCountry" onchange="countryChanged()"></select><select id="fCity" onchange="render();syncHomeUI()"></select></div>
+<div class="row"><select id="fCat" onchange="render();syncHomeUI()"></select><select id="fSort" onchange="render()"><option value="new">Sort: Newest</option><option value="low">Price low-high (USD)</option><option value="high">Price high-low (USD)</option><option value="end">Ending soon</option></select></div>
 <div class="row3"><select id="fType" onchange="render()"><option value="ALL">All Types</option><option>Fixed Price</option><option>Negotiable</option><option>Auction</option></select>
 <input id="fMax" type="number" placeholder="Max price USD" oninput="render()">
 <select id="fPhotos" onchange="render()"><option value="">Photos: Any</option><option value="1">With photos only</option></select></div>
 </section>
 <div class="tabs" id="tabs"></div>
 <main class="grid" id="grid"><p style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted)">Loading listings...</p></main>
-<footer><img src="logo.png" style="width:90px;border-radius:16px"><br><br>
-<button class="btn green" id="installBtn" onclick="installApp()" style="padding:13px 20px;font-size:15px">📲 Install AfriBid App</button><br><br>
-<a onclick="showInfo('terms')">Terms</a><a onclick="showInfo('privacy')">Privacy</a><a onclick="showInfo('safety')">Safety</a><a onclick="showInfo('help')">Help</a><a onclick="openSupport()">Support</a><a onclick="deleteAccount()">Delete Account</a>
-<br><br>AfriBid © 2026 • Africa's Marketplace • 18+ only</footer>
+<div class="footlinks"><a onclick="showInfo('terms')">Terms</a><a onclick="showInfo('privacy')">Privacy</a><a onclick="showInfo('safety')">Safety</a><a onclick="showInfo('help')">Help</a><a onclick="openSupport()">Support</a><a onclick="deleteAccount()">Delete Account</a></div>
+<div class="bottombar"><button onclick="goHome()">🏠<br>Home</button><button class="sellbtn" onclick="openSell()">+ Sell / Bid</button><button id="bottomRightBtn" onclick="bottomRight()">📲<br>Install</button></div>
+<footer><button class="btn green" id="installBtn" onclick="installApp()">📲 Install AfriBid App</button></footer>
+<div class="modal" id="countryModal"><div class="sheet"><div class="head"><h2>🌍 Change Country</h2><button class="x" onclick="closeM('countryModal')">✕</button></div><div class="countryGrid" id="countryGrid"></div></div></div>
+<div class="modal" id="successModal"><div class="sheet"><div class="head"><h2 id="successTitle">✅ Listing Published</h2><button class="x" onclick="closeM('successModal')">✕</button></div><p class="small" id="successBody" style="font-size:14px"></p><button class="btn green" id="shareListingBtn" onclick="shareMyListing()" style="padding:14px">📤 Share My Listing</button><button class="btn dark" onclick="closeM('successModal');shareApp()">📤 Share AfriBid</button><button class="btn" onclick="closeM('successModal');meGo('My Listings')">View My Listings</button><button class="btn dark" onclick="closeM('successModal')">Done</button></div></div>
 <div class="modal" id="gateModal"><div class="sheet">
 <div style="text-align:center"><img src="logo.png" style="width:90px;border-radius:16px"><h2 style="color:var(--gold);margin-top:8px">Welcome to AfriBid</h2></div>
 <p class="small" style="font-size:13px;line-height:1.55">AfriBid only connects buyers and sellers. AfriBid does not own, inspect, deliver or guarantee items, rentals, animals or services. Payment/delivery outside AfriBid is at your own risk. Meet in a public place, inspect first, never pay deposit before viewing.</p>
@@ -77,7 +97,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <button class="btn dark menuBtn" onclick="meGo('Favourites')">❤️ Favourites</button>
 <button class="btn dark menuBtn" id="meCountry" onclick="changeHomeCountry()">🌍 Home country</button>
 <button class="btn dark menuBtn" id="mePhone" onclick="requestPhoneChange()">📞 My locked phone</button>
-<button class="btn dark menuBtn" onclick="closeM('meModal');installApp()">📲 Install AfriBid App</button>
+<button class="btn dark menuBtn" id="meInstallBtn" onclick="closeM('meModal');installOrShare()">📲 Install AfriBid App</button>
 <button class="btn dark menuBtn" onclick="closeM('meModal');openSupport()">🆘 Support</button>
 <button class="btn red menuBtn" onclick="logout()">🚪 Logout</button>
 </div></div>
@@ -115,7 +135,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <div class="row" style="margin-top:8px"><div><label>Furnished</label><select id="sFurn"><option>No</option><option>Yes</option><option>Partly</option></select></div><div><label>Deposit</label><input type="number" id="sDeposit"></div></div>
 <div style="margin-top:8px"><label>Available date</label><input type="date" id="sAvail"></div></div>
 <label class="check" id="crossRow"><input type="checkbox" id="sCross"><span>Accept cross-border enquiries (big categories only: vehicles, property, farming, short stay, services)</span></label>
-<div><label>Photos max 5. Long-press first photo, tick others.</label><input type="file" id="sPhotos" multiple onchange="photoPreview()"><p class="small" id="photoStatus"></p><div class="photos" id="photoPrev"></div></div>
+<div><label>Photos max 5. Long-press first photo, tick others.</label><input type="file" id="sPhotos" accept="image/*" multiple onchange="photoPreview()"><p class="small" id="photoStatus"></p><div class="photos" id="photoPrev"></div></div>
 <div><label>Exact meetup / viewing location, hidden until unlock, public place only</label><input id="sAddress"></div>
 <label class="check"><input type="checkbox" id="postAccept"><span>I am 18+, item/service is legal and mine to offer, no prohibited items, payment outside AfriBid at own risk.</span></label>
 <div class="tier" id="tierBox"></div>
@@ -131,7 +151,7 @@ const ADMIN_EMAIL="afribid.africa@gmail.com",TERMS_VERSION="2026-12-31-v1";
 const CLOUD_NAME="yv9m08kj",UPLOAD_PRESET="afribid_unsigned";
 firebase.initializeApp({apiKey:"AIzaSyC3WhRMrJKJIZw7Nu9oyY6cKCtnOE57Xm8",authDomain:"afribid-3ed1f.firebaseapp.com",projectId:"afribid-3ed1f",storageBucket:"afribid-3ed1f.firebasestorage.app",messagingSenderId:"314587084627",appId:"1:314587084627:web:85e6f790530a4bdc4b93a6"});
 const db=firebase.firestore(),auth=firebase.auth();
-const C=[["Algeria","🇩🇿","DZD",.0074,"Algiers,Oran,Constantine,Blida,Annaba"],["Angola","🇦🇴","AOA",.0011,"Luanda,Huambo,Lubango,Benguela"],["Benin","🇧🇯","XOF",.0017,"Cotonou,Porto-Novo,Parakou"],["Botswana","🇧🇼","BWP",.074,"Gaborone,Francistown,Maun,Kasane,Serowe"],["Burkina Faso","🇧🇫","XOF",.0017,"Ouagadougou,Bobo-Dioulasso"],["Burundi","🇧🇮","BIF",.00034,"Bujumbura,Gitega"],["Cabo Verde","🇨🇻","CVE",.0098,"Praia,Mindelo"],["Cameroon","🇨🇲","XAF",.0017,"Douala,Yaounde,Bamenda,Bafoussam"],["Central African Republic","🇨🇫","XAF",.0017,"Bangui"],["Chad","🇹🇩","XAF",.0017,"N'Djamena,Moundou"],["Comoros","🇰🇲","KMF",.0022,"Moroni"],["Congo","🇨🇬","XAF",.0017,"Brazzaville,Pointe-Noire"],["DR Congo","🇨🇩","CDF",.00036,"Kinshasa,Lubumbashi,Goma,Bukavu"],["Djibouti","🇩🇯","DJF",.0056,"Djibouti City"],["Egypt","🇪🇬","EGP",.02,"Cairo,Alexandria,Giza,Luxor,Aswan,Port Said"],["Equatorial Guinea","🇬🇶","XAF",.0017,"Malabo,Bata"],["Eritrea","🇪🇷","ERN",.067,"Asmara"],["Eswatini","🇸🇿","SZL",.055,"Mbabane,Manzini"],["Ethiopia","🇪🇹","ETB",.0078,"Addis Ababa,Dire Dawa,Mekelle,Hawassa"],["Gabon","🇬🇦","XAF",.0017,"Libreville,Port-Gentil"],["Gambia","🇬🇲","GMD",.014,"Banjul,Serekunda,Brikama"],["Ghana","🇬🇭","GHS",.065,"Accra,Kumasi,Tamale,Takoradi,Cape Coast"],["Guinea","🇬🇳","GNF",.00012,"Conakry,Kankan"],["Guinea-Bissau","🇬🇼","XOF",.0017,"Bissau"],["Ivory Coast","🇨🇮","XOF",.0017,"Abidjan,Yamoussoukro,Bouake,San Pedro"],["Kenya","🇰🇪","KES",.0077,"Nairobi,Mombasa,Kisumu,Nakuru,Eldoret,Thika"],["Lesotho","🇱🇸","LSL",.055,"Maseru"],["Liberia","🇱🇷","LRD",.0052,"Monrovia"],["Libya","🇱🇾","LYD",.21,"Tripoli,Benghazi,Misrata"],["Madagascar","🇲🇬","MGA",.00022,"Antananarivo,Toamasina,Antsirabe"],["Malawi","🇲🇼","MWK",.00058,"Lilongwe,Blantyre,Mzuzu"],["Mali","🇲🇱","XOF",.0017,"Bamako,Sikasso"],["Mauritania","🇲🇷","MRU",.025,"Nouakchott,Nouadhibou"],["Mauritius","🇲🇺","MUR",.022,"Port Louis,Curepipe"],["Morocco","🇲🇦","MAD",.10,"Casablanca,Rabat,Marrakech,Tangier,Agadir,Fes"],["Mozambique","🇲🇿","MZN",.016,"Maputo,Beira,Nampula,Matola"],["Namibia","🇳🇦","NAD",.055,"Windhoek,Walvis Bay,Swakopmund,Oshakati,Rundu"],["Niger","🇳🇪","XOF",.0017,"Niamey,Zinder"],["Nigeria","🇳🇬","NGN",.00065,"Lagos,Abuja,Port Harcourt,Kano,Ibadan,Benin City,Enugu,Jos,Kaduna"],["Rwanda","🇷🇼","RWF",.00072,"Kigali,Butare"],["Sao Tome and Principe","🇸🇹","STN",.044,"Sao Tome"],["Senegal","🇸🇳","XOF",.0017,"Dakar,Thies,Saint-Louis"],["Seychelles","🇸🇨","SCR",.073,"Victoria"],["Sierra Leone","🇸🇱","SLE",.044,"Freetown,Bo"],["Somalia","🇸🇴","SOS",.0017,"Mogadishu,Hargeisa,Garowe"],["South Africa","🇿🇦","ZAR",.055,"Johannesburg,Cape Town,Durban,Pretoria,Gqeberha,Polokwane,Bloemfontein,Nelspruit,Rustenburg,East London,Kimberley,Pietermaritzburg"],["South Sudan","🇸🇸","SSP",.00076,"Juba"],["Sudan","🇸🇩","SDG",.0017,"Khartoum,Omdurman,Port Sudan"],["Tanzania","🇹🇿","TZS",.00038,"Dar es Salaam,Arusha,Mwanza,Dodoma,Mbeya,Zanzibar"],["Togo","🇹🇬","XOF",.0017,"Lome"],["Tunisia","🇹🇳","TND",.32,"Tunis,Sfax,Sousse"],["Uganda","🇺🇬","UGX",.00027,"Kampala,Entebbe,Gulu,Jinja,Mbarara"],["Zambia","🇿🇲","ZMW",.038,"Lusaka,Ndola,Kitwe,Livingstone,Kabwe"],["Zimbabwe","🇿🇼","USD",1,"Harare,Bulawayo,Mutare,Gweru,Masvingo,Victoria Falls,Kwekwe"]];
+const C=[["Algeria","🇩🇿","DZD",.0074,"Algiers,Oran,Constantine,Blida,Annaba"],["Angola","🇦🇴","AOA",.0011,"Luanda,Huambo,Lubango,Benguela"],["Benin","🇧🇯","XOF",.0017,"Cotonou,Porto-Novo,Parakou"],["Botswana","🇧🇼","BWP",.074,"Gaborone,Francistown,Maun,Kasane,Serowe"],["Burkina Faso","🇧🇫","XOF",.0017,"Ouagadougou,Bobo-Dioulasso"],["Burundi","🇧🇮","BIF",.00034,"Bujumbura,Gitega"],["Cabo Verde","🇨🇻","CVE",.0098,"Praia,Mindelo"],["Cameroon","🇨🇲","XAF",.0017,"Douala,Yaounde,Bamenda,Bafoussam"],["Central African Republic","🇨🇫","XAF",.0017,"Bangui"],["Chad","🇹🇩","XAF",.0017,"N'Djamena,Moundou"],["Comoros","🇰🇲","KMF",.0022,"Moroni"],["Congo","🇨🇬","XAF",.0017,"Brazzaville,Pointe-Noire"],["DR Congo","🇨🇩","CDF",.00036,"Kinshasa,Lubumbashi,Goma,Bukavu"],["Djibouti","🇩🇯","DJF",.0056,"Djibouti City"],["Egypt","🇪🇬","EGP",.02,"Cairo,Alexandria,Giza,Luxor,Aswan,Port Said"],["Equatorial Guinea","🇬🇶","XAF",.0017,"Malabo,Bata"],["Eritrea","🇪🇷","ERN",.067,"Asmara"],["Eswatini","🇸🇿","SZL",.055,"Mbabane,Manzini"],["Ethiopia","🇪🇹","ETB",.0078,"Addis Ababa,Dire Dawa,Mekelle,Hawassa"],["Gabon","🇬🇦","XAF",.0017,"Libreville,Port-Gentil"],["Gambia","🇬🇲","GMD",.014,"Banjul,Serekunda,Brikama"],["Ghana","🇬🇭","GHS",.065,"Accra,Kumasi,Tamale,Takoradi,Cape Coast"],["Guinea","🇬🇳","GNF",.00012,"Conakry,Kankan"],["Guinea-Bissau","🇬🇼","XOF",.0017,"Bissau"],["Ivory Coast","🇨🇮","XOF",.0017,"Abidjan,Yamoussoukro,Bouake,San Pedro"],["Kenya","🇰🇪","KES",.0077,"Nairobi,Mombasa,Kisumu,Nakuru,Eldoret,Thika"],["Lesotho","🇱🇸","LSL",.055,"Maseru"],["Liberia","🇱🇷","LRD",.0052,"Monrovia"],["Libya","🇱🇾","LYD",.21,"Tripoli,Benghazi,Misrata"],["Madagascar","🇲🇬","MGA",.00022,"Antananarivo,Toamasina,Antsirabe"],["Malawi","🇲🇼","MWK",.00058,"Lilongwe,Blantyre,Mzuzu"],["Mali","🇲🇱","XOF",.0017,"Bamako,Sikasso"],["Mauritania","🇲🇷","MRU",.025,"Nouakchott,Nouadhibou"],["Mauritius","🇲🇺","MUR",.022,"Port Louis,Curepipe"],["Morocco","🇲🇦","MAD",.10,"Casablanca,Rabat,Marrakech,Tangier,Agadir,Fes"],["Mozambique","🇲🇿","MZN",.016,"Maputo,Beira,Nampula,Matola"],["Namibia","🇳🇦","NAD",.055,"Windhoek,Walvis Bay,Swakopmund,Oshakati,Rundu"],["Niger","🇳🇪","XOF",.0017,"Niamey,Zinder"],["Nigeria","🇳🇬","NGN",.00065,"Lagos,Abuja,Port Harcourt,Kano,Ibadan,Benin City,Enugu,Jos,Kaduna"],["Rwanda","🇷🇼","RWF",.00072,"Kigali,Butare"],["Sao Tome and Principe","🇸🇹","STN",.044,"Sao Tome"],["Senegal","🇸🇳","XOF",.0017,"Dakar,Thies,Saint-Louis"],["Seychelles","🇸🇨","SCR",.073,"Victoria"],["Sierra Leone","🇸🇱","SLE",.044,"Freetown,Bo"],["Somalia","🇸🇸","SOS",.0017,"Mogadishu,Hargeisa,Garowe"],["South Africa","🇿🇦","ZAR",.055,"Johannesburg,Cape Town,Durban,Pretoria,Gqeberha,Polokwane,Bloemfontein,Nelspruit,Rustenburg,East London,Kimberley,Pietermaritzburg"],["South Sudan","🇸🇸","SSP",.00076,"Juba"],["Sudan","🇸🇩","SDG",.0017,"Khartoum,Omdurman,Port Sudan"],["Tanzania","🇹🇿","TZS",.00038,"Dar es Salaam,Arusha,Mwanza,Dodoma,Mbeya,Zanzibar"],["Togo","🇹🇬","XOF",.0017,"Lome"],["Tunisia","🇹🇳","TND",.32,"Tunis,Sfax,Sousse"],["Uganda","🇺🇬","UGX",.00027,"Kampala,Entebbe,Gulu,Jinja,Mbarara"],["Zambia","🇿🇲","ZMW",.038,"Lusaka,Ndola,Kitwe,Livingstone,Kabwe"],["Zimbabwe","🇿🇼","USD",1,"Harare,Bulawayo,Mutare,Gweru,Masvingo,Victoria Falls,Kwekwe"]];
 const DATA={};C.forEach(x=>DATA[x[0]]={flag:x[1],cur:x[2],rate:x[3],cities:x[4].split(",")});
 const CATS=["Vehicles","Electronics","Property Rent","Property Sale","Short Stay","Services","Home & Appliances","Farming & Machinery","Fashion","Animals","Other"];
 const ICON={"Vehicles":"🚗","Electronics":"📱","Property Rent":"🏠","Property Sale":"🏡","Short Stay":"🛏️","Services":"🛠️","Home & Appliances":"🛋️","Farming & Machinery":"🚜","Fashion":"👗","Animals":"🐄","Other":"📦"};
@@ -139,13 +159,39 @@ const BIG=["Vehicles","Property Rent","Property Sale","Short Stay","Services","F
 const BANNED=["gun","firearm","pistol","rifle","weapon","cocaine","heroin","meth","cannabis for sale","fake passport","fake id","stolen phone","counterfeit","alcohol for sale","whisky","vodka","cigarettes","tobacco","prescription medicine","double your money","forex signal","betting tips","exam answers"];
 let store=JSON.parse(localStorage.getItem("afribid5")||"null");
 if(!store){store={ads:0,unlockDay:"",unlocks:0,offersDay:"",offersToday:0,seller:{name:"",phone:""},favs:[],myUnlocks:[],contacts:{},blocked:[],homeCountry:"",homeChanged:0,lang:"en",termsAccepted:""};save()}
-let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false,pendingSell=false,deferredInstall=null;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
-window.addEventListener("appinstalled",()=>{deferredInstall=null;alert("AfriBid installed. Open it from home screen.")});
+let listings=[],publicListings=[],myListings=[],adminListings=[],unsubMine=null,unsubAdmin=null,view="All",user=null,banned=false,sellerDone=0,sellerNeed=1,photoData=[],uploadingPhotos=false,logoTaps=0,logoTimer=null,pendingAdmin=false,pendingSell=false,deferredInstall=null,showAllCats=false,lastListing=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;syncHomeUI()});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;syncHomeUI();alert("AfriBid installed. Open it from home screen.")});
+function isInstalled(){return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}
 async function installApp(){
-if(window.matchMedia("(display-mode: standalone)").matches)return alert("AfriBid already installed and open as app.");
+if(isInstalled())return alert("AfriBid already installed and open as app.");
 if(deferredInstall){deferredInstall.prompt();let r=await deferredInstall.userChoice;if(r.outcome=="accepted")deferredInstall=null;return}
 alert("Install AfriBid:\n\nAndroid Chrome: tap ⋮ menu top right > Install app / Add to Home screen.\n\niPhone Safari: tap Share > Add to Home Screen.\n\nIf Install app not showing, refresh page, wait 10 seconds, try again.")}
+async function shareText(text){let url=location.origin+location.pathname;
+if(navigator.share){try{await navigator.share({title:"AfriBid",text:text,url:url});return}catch(e){if(e.name=="AbortError")return}}
+window.open("https://wa.me/?text="+encodeURIComponent(text+" "+url),"_blank")}
+function shareApp(){shareText("Buy, Rent, Bid & Services across Africa on AfriBid")}
+function shareMyListing(){if(!lastListing)return shareApp();shareText(lastListing.title+", "+lastListing.cur+" "+Number(lastListing.price).toLocaleString()+", "+lastListing.city+", "+lastListing.country+" on AfriBid. Buy, Rent, Bid & Services across Africa")}
+function installOrShare(){if(isInstalled())shareApp();else installApp()}
+function bottomRight(){if(isInstalled())meGo('Favourites');else installApp()}
+function goHome(){view="All";scope.value="mine";fCountry.value=store.homeCountry;fCity.value="ALL";fCat.value="ALL";q.value="";countryChanged();syncHomeUI();window.scrollTo(0,0)}
+function setView(v){view=v;initTabs();render();syncHomeUI()}
+function openCountryGrid(){countryGrid.innerHTML=`<button class="btn dark" onclick="pickCountry('ALL')">🌍 All Africa (54)</button>`+C.map(x=>`<button class="btn dark" onclick="pickCountry('${x[0].replace(/'/g,"\\'")}')">${x[1]} ${x[0]}</button>`).join("");countryModal.classList.add("open")}
+function pickCountry(v){closeM('countryModal');fCountry.value=v;scope.value=(v=="ALL"||v!=store.homeCountry)?"all":"mine";countryChanged();syncHomeUI()}
+function pickTown(v){fCity.value=v;if(scope.value=="mine"&&fCountry.value==store.homeCountry)scope.value="all";render();syncHomeUI()}
+function pickCat(v){fCat.value=v;render();syncHomeUI()}
+function syncHomeUI(){if(!document.getElementById("countryLabel"))return;
+let fc=scope.value=="mine"?store.homeCountry:fCountry.value;
+countryLabel.textContent=fc=="ALL"?"🌍 All Africa":(DATA[fc]?.flag||"🌍")+" "+fc;
+let townCountry=fc=="ALL"?store.homeCountry:fc;
+townChips.innerHTML=[["ALL","🏙️ All Towns"],...cities(townCountry).map(c=>[c,c])].map(x=>`<button class="chip ${fCity.value==x[0]?'on':''}" onclick="pickTown('${String(x[0]).replace(/'/g,"\\'")}')">${esc(x[1])}</button>`).join("");
+let shown=showAllCats?CATS:CATS.slice(0,7);
+catTiles.innerHTML=`<button class="catTile ${fCat.value=='ALL'?'on':''}" onclick="pickCat('ALL')"><span class="ic">📦</span>All</button>`+shown.map(c=>`<button class="catTile ${fCat.value==c?'on':''}" onclick="pickCat('${c}')"><span class="ic">${ICON[c]}</span>${c}</button>`).join("")+(showAllCats?"":`<button class="catTile" onclick="showAllCats=true;syncHomeUI()"><span class="ic">➕</span>More</button>`);
+listHead.textContent=view=="Favourites"?"❤️ Favourites":view=="My Listings"?"📦 My Listings":view=="My Unlocks"?"🔓 My Unlocks":"Listings in "+(fc=="ALL"?"Africa":fc)+(fCity.value!="ALL"&&scope.value!="mine"?" • "+fCity.value:"");
+bottomRightBtn.innerHTML=isInstalled()?"❤️<br>Favourites":"📲<br>Install";
+meInstallBtn.textContent=isInstalled()?"📤 Share AfriBid":"📲 Install AfriBid App"}
+function buildHome(){let slots=document.getElementById("filterSlots");
+[scope,langSel,q,fSort,fType,fMax,fPhotos].forEach(el=>slots.appendChild(el));syncHomeUI()}
 function save(){localStorage.setItem("afribid5",JSON.stringify(store))}
 function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 function isAdmin(){return user&&user.email===ADMIN_EMAIL}
@@ -167,7 +213,7 @@ if(left>0&&!isAdmin())return alert("Home country locked. Change again in "+Math.
 let name=prompt("Type exact country name:\n"+C.map(x=>x[0]).join(", "),store.homeCountry);if(!name)return;
 let found=C.find(x=>x[0].toLowerCase()==name.trim().toLowerCase());if(!found)return alert("Country not found, check spelling");name=found[0];
 if(!confirm("Change home country to "+name+"? Locked 30 days."))return;
-store.homeCountry=name;store.homeChanged=Date.now();save();fCountry.value=name;sCountry.value=name;countryChanged();sellCountryChanged();
+store.homeCountry=name;store.homeChanged=Date.now();save();fCountry.value=name;sCountry.value=name;countryChanged();sellCountryChanged();syncHomeUI();
 if(user)await db.collection("users").doc(user.uid).set({homeCountry:name,homeChanged:store.homeChanged},{merge:true});
 closeM("meModal");alert("Home country changed to "+name)}
 function requestPhoneChange(){
@@ -176,8 +222,8 @@ closeM("meModal");openSupport();supCat.value="Account";
 supMsg.value="PHONE CHANGE REQUEST. Old locked phone: "+store.seller.phone+". New phone: +... Reason: "}
 function acceptGate(){if(!gateTerms.checked)return alert("Tick 18+ Terms and Privacy first");store.termsAccepted=TERMS_VERSION;save();closeM("gateModal")}
 function requireLogin(){if(banned){alert("Your account is banned. Contact support.");return false}if(user)return true;pendingAdmin=false;authTitle.textContent="Login to AfriBid";authNote.textContent="Browse free. Google login required to sell, bid/offer, unlock, report, block and favourite. By logging in, your Gmail, terms version and date are recorded.";authModal.classList.add("open");return false}
-function authClick(){if(user){meEmail.textContent=(user.displayName||"")+" • "+user.email;meCountry.textContent="🌍 Home country: "+store.homeCountry;mePhone.textContent="📞 Locked phone: "+(store.seller.phone||"not set yet");meModal.classList.add("open")}else requireLogin()}
-function meGo(v){closeM("meModal");view=v;initTabs();render();window.scrollTo(0,0)}
+function authClick(){if(user){meEmail.textContent=(user.displayName||"")+" • "+user.email;meCountry.textContent="🌍 Home country: "+store.homeCountry;mePhone.textContent="📞 Locked phone: "+(store.seller.phone||"not set yet");syncHomeUI();meModal.classList.add("open")}else requireLogin()}
+function meGo(v){closeM("meModal");view=v;initTabs();render();syncHomeUI();window.scrollTo(0,0)}
 function logout(){closeM("meModal");if(confirm("Logout "+user.email+"?"))auth.signOut()}
 async function logoTap(){logoTaps++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,900);if(logoTaps<3)return;logoTaps=0;
 if(isAdmin())return openAdmin();
@@ -192,7 +238,7 @@ function mergeListings(){let map={};[...publicListings,...myListings,...adminLis
 auth.onAuthStateChanged(async u=>{user=u;banned=false;myListings=[];adminListings=[];
 if(unsubMine)unsubMine();if(unsubAdmin)unsubAdmin();
 if(u&&!isAdmin()){try{let b=await db.collection("bans").doc(u.uid).get();banned=b.exists&&(b.data().permanent||b.data().until>Date.now())}catch(e){}}
-if(u){try{let p=await db.collection("users").doc(u.uid).get();if(p.exists){let d=p.data();if(d.sellerPhone)store.seller.phone=d.sellerPhone;if(d.sellerName)store.seller.name=d.sellerName;if(d.homeCountry)store.homeCountry=d.homeCountry;if(d.homeChanged)store.homeChanged=d.homeChanged;save();if(document.getElementById("fCountry")&&fCountry.options.length){fCountry.value=store.homeCountry;sCountry.value=store.homeCountry;countryChanged();sellCountryChanged()}}}catch(e){}
+if(u){try{let p=await db.collection("users").doc(u.uid).get();if(p.exists){let d=p.data();if(d.sellerPhone)store.seller.phone=d.sellerPhone;if(d.sellerName)store.seller.name=d.sellerName;if(d.homeCountry)store.homeCountry=d.homeCountry;if(d.homeChanged)store.homeChanged=d.homeChanged;save();if(document.getElementById("fCountry")&&fCountry.options.length){fCountry.value=store.homeCountry;sCountry.value=store.homeCountry;countryChanged();sellCountryChanged();syncHomeUI()}}}catch(e){}
 unsubMine=db.collection("listings").where("ownerUid","==",u.uid).onSnapshot(s=>{myListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},()=>{})}
 if(isAdmin()){unsubAdmin=db.collection("listings").onSnapshot(s=>{adminListings=s.docs.map(d=>({docId:d.id,...d.data()}));mergeListings()},()=>{})}
 authBtn.textContent=u?"👤 Me":"Login";mergeListings()});
@@ -213,11 +259,11 @@ store.homeCountry=confirm("You are in "+guess+"? OK = Yes, Cancel = choose South
 sCountry.value=store.homeCountry;fCountry.value=store.homeCountry;
 fCat.add(new Option("📦 All Categories","ALL"));CATS.forEach(c=>{fCat.add(new Option(ICON[c]+" "+c,c));sCat.add(new Option(ICON[c]+" "+c,c))});
 tabs.innerHTML=["All","Featured","Ending Soon"].map(t=>`<button class="tab ${t==view?'on':''}" onclick="view='${t}';initTabs();render()">${t}</button>`).join("");
-langSel.value=store.lang||"en";setLang(langSel.value);countryChanged();sellCountryChanged();updateBar();loadListings();setInterval(render,60000);
+langSel.value=store.lang||"en";setLang(langSel.value);countryChanged();sellCountryChanged();updateBar();loadListings();buildHome();setInterval(()=>{render();syncHomeUI()},60000);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 if(store.termsAccepted!==TERMS_VERSION)gateModal.classList.add("open")}
 function initTabs(){document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.textContent==view))}
-function countryChanged(){let v=fCountry.value;fCity.innerHTML="";fCity.add(new Option("🏙️ All Cities / Towns","ALL"));if(v!="ALL")cities(v).forEach(c=>fCity.add(new Option(c,c)));render()}
+function countryChanged(){let v=fCountry.value;fCity.innerHTML="";fCity.add(new Option("🏙️ All Cities / Towns","ALL"));if(v!="ALL")cities(v).forEach(c=>fCity.add(new Option(c,c)));render();if(document.getElementById("countryLabel"))syncHomeUI()}
 function sellCountryChanged(){let v=sCountry.value;sCity.innerHTML="";cities(v).forEach(c=>sCity.add(new Option(c,c)));sCity.add(new Option("➕ Other town (admin approval)","__OTHER"));curLabel.textContent=DATA[v].cur;cityOther();updateAds()}
 function cityOther(){otherTownRow.style.display=sCity.value=="__OTHER"?"block":"none"}
 function catChanged(){let c=sCat.value;propFields.style.display=["Property Rent","Property Sale","Short Stay"].includes(c)?"block":"none";crossRow.style.display=BIG.includes(c)?"flex":"none";if(c=="Property Rent")sPeriod.value="/month";if(c=="Short Stay")sPeriod.value="/night";if(c=="Services")sPeriod.value=" from"}
@@ -378,14 +424,18 @@ let h=await phoneHash(store.seller.phone);
 await db.collection("phones").doc(h).set({uid:user.uid,email:user.email,at:now},{merge:true});
 await db.collection("users").doc(user.uid).set({sellerPhone:store.seller.phone,sellerName:store.seller.name},{merge:true});
 if(otherTown)await db.collection("townRequests").add({town:city,country,uid:user.uid,status:"pending",at:now});
-sellerDone=0;closeM("sellModal");alert(highRisk?"Listing submitted for admin review. Auction/expiry clock starts at approval.":"Listing published!")}
+sellerDone=0;closeM("sellModal");lastListing=listing;
+successTitle.textContent=highRisk?"⏳ Submitted for Review":"✅ Listing Published";
+successBody.textContent=listing.title+" • "+listing.cur+" "+Number(listing.price).toLocaleString()+" • "+listing.city+", "+listing.country+(highRisk?". Admin review first, clock starts at approval. Share AfriBid while waiting.":". Share it to WhatsApp groups in your town, free marketing.");
+shareListingBtn.style.display=highRisk?"none":"block";
+successModal.classList.add("open")}
 catch(e){alert("Publish failed: "+e.message)}
 sellBtn.disabled=false;updateAds()}
 function showInfo(k){let info={
 terms:["Terms of Use","AfriBid connects buyers and sellers only. AfriBid does not own, inspect, deliver, or guarantee items, rentals, animals, or services.\n\n18+ only. Prohibited: weapons, drugs, stolen/counterfeit goods, adult/sexual services, trafficking, fake documents, exam cheating, loans/forex/crypto schemes, betting tips, prescription medicine, alcohol/tobacco, illegal wildlife, anything illegal in seller country.\n\nOne phone per account. No listing for another person with their phone. No phone or exact address in public listing text.\n\nPayment/delivery outside AfriBid at your own risk. AfriBid may hide/delete listings and ban accounts/phones."],
 privacy:["Privacy Policy","We store Google account email/name, home country, language, listings, photos, offers, reports, support tickets, terms acceptance, and seller contact details.\n\nSeller phone and exact location are in a private vault and released after unlock. Offer WhatsApp is shared with that seller only.\n\nWe use Firebase, Cloudinary, AdMob in Android app, and translation services. Delete account inside app or contact afribid.africa@gmail.com."],
 safety:["Safety Rules","Meet in a public place. Inspect before paying. Never pay deposit/rent before viewing. Never share OTP codes. Report scams. Block abusive sellers."],
-help:["Help / FAQ","How to post: Tap Sell/List, login with Google, fill details, watch required ads.\n\nUnlock: phone and location are separate, 1 ad each, max 10 unlocks/day.\n\nOffers/bids: same-country only unless seller allows cross-border for big categories.\n\nAuction: bid in last 5 minutes extends by 5 minutes.\n\nInstall app: scroll down, tap Install AfriBid App.\n\nHome country change: Me menu, once every 30 days.\n\nPhone change: Support, admin approval only.\n\nSupport reply target: 48 hours."]};
+help:["Help / FAQ","How to post: Tap Sell/Bid, login with Google, fill details, watch required ads.\n\nUnlock: phone and location are separate, 1 ad each, max 10 unlocks/day.\n\nOffers/bids: same-country only unless seller allows cross-border for big categories.\n\nAuction: bid in last 5 minutes extends by 5 minutes.\n\nInstall app: tap Install bottom right. After install, that button becomes Favourites, Share is in Me menu.\n\nHome country change: Me menu, once every 30 days.\n\nPhone change: Support, admin approval only.\n\nSupport reply target: 48 hours."]};
 infoTitle.textContent=info[k][0];infoBody.textContent=info[k][1];infoModal.classList.add("open")}
 function closeM(id){document.getElementById(id).classList.remove("open")}
 init();
