@@ -78,7 +78,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <div class="modal" id="countryModal"><div class="sheet"><div class="head"><h2>🌍 Change Country</h2><button class="x" onclick="closeM('countryModal')">✕</button></div><div class="countryGrid" id="countryGrid"></div></div></div>
 <div class="modal" id="townModal"><div class="sheet"><div class="head"><h2 id="townTitle">🏙️ Choose Town</h2><button class="x" onclick="closeM('townModal')">✕</button></div>
 <div class="row"><input id="townInput" placeholder="Type your town, e.g. Mthatha"><button class="btn green" onclick="addTownManual()">➕ Add Town</button></div>
-<p class="small">Town autosaves on this phone and goes to admin for approval for all users.</p>
+<p class="small">Town autosaves on this phone. Login to send it to admin for approval for all users.</p>
 <div class="countryGrid" id="townGrid"></div></div></div>
 <div class="modal" id="catModal"><div class="sheet"><div class="head"><h2>📦 All Categories</h2><button class="x" onclick="closeM('catModal')">✕</button></div>
 <input id="catSearch" placeholder="Type category or item, e.g. tractor, sofa, goat" oninput="filterCatGrid()">
@@ -197,10 +197,11 @@ if(raw.length<2)return alert("Type town name, minimum 2 letters");
 if(leakCheck(raw))return alert("Town name only, no phone, link or exact address");
 let existing=allTownsFor(tc).find(t=>t.toLowerCase()==raw.toLowerCase());
 let town=existing||raw.replace(/\b\w/g,c=>c.toUpperCase());
+let sent=false;
 if(!existing){store.customTowns.push({country:tc,town:town,at:Date.now()});save();
-try{await db.collection("townRequests").add({town:town,country:tc,uid:user?user.uid:"guest",email:user?user.email:"",status:"pending",at:Date.now(),source:"browse"})}catch(e){}}
+if(user){try{await db.collection("townRequests").add({town:town,country:tc,uid:user.uid,email:user.email,status:"pending",at:Date.now(),source:"browse"});sent=true}catch(e){}}}
 townInput.value="";pickTown(town);
-if(!existing)alert(town+" saved on this phone and sent to admin for approval for all users.")}
+if(!existing)alert(sent?town+" saved on this phone and sent to admin for approval for all users.":town+" saved on this phone. Login and add it again to send it to admin for approval for all users.")}
 function openCatGrid(){catSearch.value="";filterCatGrid();catModal.classList.add("open")}
 function filterCatGrid(){let term=catSearch.value.trim().toLowerCase();
 let matches=CATS.filter(c=>!term||c.toLowerCase().includes(term));
