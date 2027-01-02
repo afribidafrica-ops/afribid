@@ -102,6 +102,7 @@ label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}.check{d
 <button class="btn dark menuBtn" id="meCountry" onclick="changeHomeCountry()">🌍 Home country</button>
 <button class="btn dark menuBtn" id="mePhone" onclick="requestPhoneChange()">📞 My locked phone</button>
 <button class="btn dark menuBtn" id="meInstallBtn" onclick="closeM('meModal');installOrShare()">📲 Install AfriBid App</button>
+<button class="btn menuBtn" id="meAdminBtn" style="display:none" onclick="closeM('meModal');openAdmin()">🛡️ Admin Dashboard</button>
 <button class="btn dark menuBtn" onclick="closeM('meModal');openSupport()">🆘 Support</button>
 <button class="btn red menuBtn" onclick="logout()">🚪 Logout</button>
 </div></div>
@@ -249,7 +250,7 @@ closeM("meModal");openSupport();supCat.value="Account";
 supMsg.value="PHONE CHANGE REQUEST. Old locked phone: "+store.seller.phone+". New phone: +... Reason: "}
 function acceptGate(){if(!gateTerms.checked)return alert("Tick 18+ Terms and Privacy first");store.termsAccepted=TERMS_VERSION;save();closeM("gateModal")}
 function requireLogin(){if(banned){alert("Your account is banned. Contact support.");return false}if(user)return true;pendingAdmin=false;authTitle.textContent="Login to AfriBid";authNote.textContent="Browse free. Google login required to sell, bid/offer, unlock, report, block and favourite. By logging in, your Gmail, terms version and date are recorded.";authModal.classList.add("open");return false}
-function authClick(){if(user){meEmail.textContent=(user.displayName||"")+" • "+user.email;meCountry.textContent="🌍 Home country: "+store.homeCountry;mePhone.textContent="📞 Locked phone: "+(store.seller.phone||"not set yet");syncHomeUI();meModal.classList.add("open")}else requireLogin()}
+function authClick(){if(user){meEmail.textContent=(user.displayName||"")+" • "+user.email;meCountry.textContent="🌍 Home country: "+store.homeCountry;mePhone.textContent="📞 Locked phone: "+(store.seller.phone||"not set yet");meAdminBtn.style.display=isAdmin()?"block":"none";syncHomeUI();meModal.classList.add("open")}else requireLogin()}
 function meGo(v){closeM("meModal");view=v;initTabs();render();syncHomeUI();window.scrollTo(0,0)}
 function logout(){closeM("meModal");if(confirm("Logout "+user.email+"?"))auth.signOut()}
 async function logoTap(){logoTaps++;clearTimeout(logoTimer);logoTimer=setTimeout(()=>logoTaps=0,900);if(logoTaps<3)return;logoTaps=0;
@@ -399,7 +400,13 @@ let leak=leakCheck(title+" "+(desc||""));if(leak)return alert(leak);
 await updateListing(i,{title,price:price||i.price,desc:desc||i.desc,editedAt:Date.now()});render();openItem(id)}
 async function adminDelete(id,btn){let i=listings.find(x=>x.id==id);if(!confirm("Admin delete permanently?"))return;
 if(btn){btn.disabled=true;btn.textContent="Deleting..."}
-try{await db.collection("adminActions").add({action:"delete",listingId:id,title:i.title,admin:user.email,at:Date.now()});await db.collection("listings").doc(i.docId).delete();closeM("itemModal");alert("✅ Listing deleted");openAdmin()}catch(e){alert("Delete failed: "+e.message)}}
+try{await db.collection("adminActions").add({action:"delete",listingId:id,title:i.title,admin:user.email,at:Date.now()});await db.collection("listings").doc(i.docId).collection("private").doc("contact").delete().catch(()=>{});await db.collection("listings").doc(i.docId).delete();closeM("itemModal");alert("✅ Listing deleted");openAdmin()}catch(e){alert("Delete failed: "+e.message)}}
+async function adminDeleteAll(btn){if(!isAdmin())return alert("Not admin");let live=listings.filter(i=>i.status=="live"&&i.docId);if(!live.length)return alert("No live listings");if(prompt("Delete ALL "+live.length+" live listings permanently? Type DELETE")!=="DELETE")return alert("Cancelled, nothing deleted");
+if(btn){btn.disabled=true;btn.textContent="Deleting..."}
+let done=0,failed=0;
+for(let i of live){try{await db.collection("listings").doc(i.docId).collection("private").doc("contact").delete().catch(()=>{});await db.collection("listings").doc(i.docId).delete();done++}catch(e){failed++}}
+try{await db.collection("adminActions").add({action:"deleteAllLive",count:done,failed,admin:user.email,at:Date.now()})}catch(e){}
+alert("✅ Deleted "+done+" live listings"+(failed?". Failed: "+failed:""));openAdmin()}
 async function warnSeller(uid,listingId,btn){let msg=prompt("Warning message to seller");if(!msg)return;
 if(btn){btn.disabled=true;btn.textContent="Working..."}
 try{await db.collection("warnings").add({uid,listingId,message:msg,admin:user.email,at:Date.now()});warnedListings[listingId]=true;if(btn)btn.textContent="⚠️ Warned";alert("✅ Warning saved")}catch(e){alert("Warn failed: "+e.message);if(btn){btn.disabled=false;btn.textContent="Warn Seller"}}}
@@ -419,6 +426,7 @@ adminStats.innerHTML=`Live: ${live.length} • Pending: ${pending.length} • Hi
 let html="<h3>Pending High-Risk Listings</h3>"+(pending.length?pending.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.cur)} ${Number(i.price).toLocaleString()}<br>${esc(i.country)}, ${esc(i.city)} • ${esc(i.cat)} • ${esc(i.ownerEmail||"")} • ⏳ PENDING<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review / Approve / Reject</button></div>`).join(""):'<p class="small">✅ No pending listings</p>');
 html+="<h3 style='margin-top:12px'>Reports / Hidden</h3>"+(hidden.length?hidden.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • Reports ${i.reports||0} • 🚫 HIDDEN<br><button class="btn green" onclick="closeM('adminModal');openItem(${i.id})">Review / Restore</button></div>`).join(""):'<p class="small">✅ No hidden listings</p>');
 html+="<h3 style='margin-top:12px'>Rejected Listings</h3>"+(rejected.length?rejected.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.country)}, ${esc(i.city)} • ❌ REJECTED<br><button class="btn dark" onclick="closeM('adminModal');openItem(${i.id})">Review</button></div>`).join(""):'<p class="small">No rejected listings</p>');
+html+="<h3 style='margin-top:12px'>All Live Listings</h3>"+(live.length?`<button class="btn red" onclick="adminDeleteAll(this)">🗑️ Delete ALL Live Listings (${live.length})</button>`+live.map(i=>`<div class="adminItem"><b>${esc(i.title)}</b> ${esc(i.cur)} ${Number(i.price).toLocaleString()}<br>${esc(i.country)}, ${esc(i.city)} • ${esc(i.cat)} • ${esc(i.ownerEmail||"")}<br><button class="btn dark" onclick="closeM('adminModal');openItem(${i.id})">View</button> <button class="btn red" onclick="adminDelete(${i.id},this)">🗑️ Delete</button></div>`).join(""):'<p class="small">✅ No live listings</p>');
 try{let r=await db.collection("reports").orderBy("at","desc").limit(30).get();let reps=r.docs.map(d=>d.data()).sort((a,b)=>(b.severe?1:0)-(a.severe?1:0));
 html+="<h3 style='margin-top:12px'>Latest Reports, Severe First</h3>"+(reps.length?reps.map(x=>`<div class="adminItem"><b>${esc(x.title||"")}</b> Reason ${esc(x.reason)} ${x.severe?"SEVERE":""}<br>${esc(x.country||"")} • ${esc(x.email||"")}</div>`).join(""):'<p class="small">No reports</p>')}catch(e){}
 try{let t=await db.collection("townRequests").where("status","==","pending").get();
