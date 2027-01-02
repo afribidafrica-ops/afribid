@@ -1,12 +1,16 @@
 {
   "name": "AfriBid Africa",
   "short_name": "AfriBid",
+  "id": ".",
+  "description": "Buy, Rent, Bid & Services across Africa. Vehicles, property, electronics, farming, short stay and local services in 54 African countries.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#02131f",
-  "theme_color": "#02131f",
+  "background_color": "#03182e",
+  "theme_color": "#03182e",
+  "lang": "en",
+  "categories": ["shopping", "business"],
   "icons": [
     {
       "src": "icon-192.png",
